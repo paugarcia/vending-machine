@@ -1,7 +1,7 @@
 # Specs
 
 The project follows spec-driven development: what the machine must do is agreed in a spec before it is coded.
-Specs live in [docs/specs/](../specs/README.md) and always describe the current system. Git keeps the past.
+Specs live in [docs/specs/](../specs/README.md) and are kept up to date: an `Implemented` spec describes the current system, and an `Accepted` one what will be built next. Git keeps the past.
 
 ## When a spec is needed
 
@@ -51,6 +51,9 @@ Defining a spec and developing it are separate pull requests. The first one disc
 1. **Spec pull request:** contains only the spec, its index entry and its glossary terms. Resolve every open question and mark it `Accepted` before merging.
 2. **Development pull request:** contains the code and the tests of an `Accepted` spec. Fill in "Verified by" and mark it `Implemented`.
 
+There is one exception: when a rule or a decision of an `Implemented` spec changes on its own, without a new spec, agree it with the user first, and then change the spec, the code and the tests in a single pull request. Otherwise the spec and the code would contradict each other in `main`.
+If the spec is only `Accepted`, there is no code to change yet, so the change goes in a spec pull request.
+
 A refactor that comes up while writing a spec goes in its own pull request.
 
 ## Changing an existing spec
@@ -61,8 +64,8 @@ Changing an earlier spec is normal. Doing it without saying so is not.
 |--------------------------------------------|----------------------------------------------------------------------------------|
 | A typo or a clarification                  | Edit the spec and explain it in the commit                                       |
 | A new spec changes a rule or a decision    | Declare it in the new spec, under "Amends", with the reason                      |
-| A rule or a decision changes on its own    | Agree the change with the user, edit the spec and explain the reason in the commit body |
+| A rule or a decision changes on its own    | Follow the exception in [Workflow](#workflow) and explain the reason in the commit body |
 | Another spec replaces it completely        | Mark it `Superseded` and link the new one                                        |
 
-- Edit the earlier spec in the same pull request as the code and the tests that change with it, so that `main` never describes behaviour that does not exist. The new spec announces the change; the development pull request applies it.
+- When a new spec amends or replaces an `Implemented` one, it only announces the change. Edit the earlier spec in the development pull request, together with the code and the tests, so that an `Implemented` spec never describes behaviour that does not exist.
 - When the need for a change appears in the middle of a development, stop and agree it with the user before going on. Never adjust a spec afterwards to match the code.
