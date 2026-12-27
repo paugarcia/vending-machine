@@ -29,6 +29,7 @@ Before buying anything, the customer has to put money in the machine, and can ch
 | E8  | 1, 0.25 and 0.10 inserted         | `RETURN-COIN`            | Gives back 1, 0.25 and 0.10, in that order                        | `VendingMachineTest`                                          |
 | E9  | 29 coins of 0.05 inserted         | Insert 0.05              | The inserted money is 1.50; no answer                             | `VendingMachineTest`                                          |
 | E10 | 30 coins of 0.05 inserted         | Insert 0.05              | Answers `TOO MANY COINS`; the inserted money is 1.50              | `VendingMachineTest`, `the-machine-is-full-of-coins.txt`      |
+| E11 | 30 coins of 0.05 inserted         | Insert 0.50              | Answers `COIN NOT ACCEPTED`; the inserted money is 1.50           | `InsertCoinHandlerTest`                                       |
 
 ## Decisions
 

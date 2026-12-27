@@ -8,6 +8,7 @@ use App\Application\InsertCoin\InsertCoinCommand;
 use App\Application\InsertCoin\InsertCoinHandler;
 use App\Domain\Exception\CoinNotAcceptedException;
 use App\Domain\ValueObject\Coin;
+use App\Domain\VendingMachine;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Application\CopyingVendingMachineRepository;
 
@@ -34,5 +35,20 @@ final class InsertCoinHandlerTest extends TestCase
         } catch (CoinNotAcceptedException) {
             self::assertSame([Coin::TwentyFiveCents], $vendingMachines->get()->returnCoins());
         }
+    }
+
+    public function test_it_says_the_coin_is_not_accepted_when_the_machine_already_holds_30(): void
+    {
+        $vendingMachine = new VendingMachine();
+
+        foreach (array_fill(0, 30, Coin::FiveCents) as $coin) {
+            $vendingMachine->insertCoin($coin);
+        }
+
+        $insertCoin = new InsertCoinHandler(new CopyingVendingMachineRepository($vendingMachine));
+
+        $this->expectException(CoinNotAcceptedException::class);
+
+        $insertCoin(new InsertCoinCommand('0.50'));
     }
 }
