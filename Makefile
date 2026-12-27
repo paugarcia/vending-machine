@@ -5,12 +5,13 @@ RUN += --user $(shell id -u):$(shell id -g)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build install shell cs cs-fix phpstan test coverage qa
+.PHONY: help build install shell run cs cs-fix phpstan test coverage qa
 
 help:
 	@echo "build     Build the Docker image"
 	@echo "install   Install the dependencies"
 	@echo "shell     Open a shell in the container"
+	@echo "run       Start a session with the machine"
 	@echo "cs        Check the code style"
 	@echo "cs-fix    Fix the code style"
 	@echo "phpstan   Run the static analysis"
@@ -26,6 +27,9 @@ install:
 
 shell:
 	$(RUN) app sh
+
+run:
+	$(RUN) app php bin/console vending-machine
 
 cs:
 	$(RUN) app vendor/bin/php-cs-fixer check --diff

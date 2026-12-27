@@ -23,7 +23,10 @@ coins, pick a product and receive it together with their change.
 ## Responses
 
 - The product that was sold: `WATER`, `JUICE` or `SODA`.
-- The coins handed back: `0.05`, `0.10` or `0.25`.
+- The change: coins of `0.05`, `0.10` or `0.25`.
+- The returned coins: the same ones the customer inserted.
+- `COIN NOT ACCEPTED`, `TOO MANY COINS` or `NO COIN INSERTED` when the action is not possible.
+- `UNKNOWN ACTION` when the machine does not understand what was written.
 
 ## State
 
@@ -67,7 +70,13 @@ PHP and Composer are not needed: every command runs in a container.
 make build     # build the Docker image
 make install   # install the dependencies
 make qa        # check the code style, analyse the code and run the tests
+make run       # start a session with the machine
 ```
+
+In a session, write one or more actions separated by commas and press Enter. Press Ctrl+C to leave; the machine then loses its coins.
+Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
+
+For now the machine only accepts and returns coins. Buying and `SERVICE` are still to come.
 
 Run `make help` to list every command. The same checks run in CI on every pull request.
 

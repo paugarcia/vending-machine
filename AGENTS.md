@@ -20,6 +20,7 @@ Run everything through `make`, which uses the Docker container. Never run `php` 
 | `make build`    | Builds the Docker image                |
 | `make install`  | Installs the dependencies              |
 | `make shell`    | Opens a shell in the container         |
+| `make run`      | Starts a session with the machine      |
 | `make cs`       | Checks the code style                  |
 | `make cs-fix`   | Fixes the code style                   |
 | `make phpstan`  | Runs the static analysis               |
