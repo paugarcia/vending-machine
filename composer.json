@@ -3,7 +3,9 @@
     "description": "A vending machine model in PHP",
     "type": "project",
     "require": {
-        "php": "^8.5"
+        "php": "^8.5",
+        "symfony/console": "^8.2",
+        "symfony/framework-bundle": "^8.2"
     },
     "autoload": {
         "psr-4": {
