@@ -73,7 +73,7 @@ make qa        # check the code style, analyse the code and run the tests
 make run       # start a session with the machine
 ```
 
-In a session, write one or more actions separated by commas and press Enter. Press Ctrl+C to leave; the machine then loses its coins.
+In a session, write one or more actions separated by commas and press Enter. Press Ctrl+D to leave; the machine then loses its coins.
 Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
 
 For now the machine only accepts and returns coins. Buying and `SERVICE` are still to come.

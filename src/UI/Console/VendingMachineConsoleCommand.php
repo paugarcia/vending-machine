@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
-    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+C to leave.';
+    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
 
     public function __construct(

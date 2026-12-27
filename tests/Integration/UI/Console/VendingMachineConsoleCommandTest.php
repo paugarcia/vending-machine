@@ -45,7 +45,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
         proc_close($process);
 
         self::assertSame(
-            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+C to leave.\n> -> 0.10\n> ",
+            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+D to leave.\n> -> 0.10\n> ",
             $answers,
         );
     }
