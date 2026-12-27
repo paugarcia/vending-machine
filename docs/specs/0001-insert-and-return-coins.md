@@ -66,5 +66,5 @@ None.
 
 ## Out of scope
 
-- Buying a product and giving change, including which coins are used for it. They will have their own spec.
+- Buying a product and what happens to the money afterwards. Once the customer buys something, the inserted coins are spent and `RETURN-COIN` can no longer give them back. What is left over is change, and the purchase spec will define how it is given and with which coins.
 - The stock and the coins for change that a technician sets with `SERVICE`.
