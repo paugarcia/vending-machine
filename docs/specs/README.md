@@ -8,6 +8,7 @@ How to write, implement and change them is defined in [docs/rules/specs.md](../r
 | Spec | Title |
 |------|-------|
 | [0001](0001-insert-and-return-coins.md) | Insert and return coins |
+| [0002](0002-buy-a-product.md) | Buy a product |
 
 ## Glossary
 
@@ -19,3 +20,6 @@ The single source of the domain terms. Specs and code use them exactly as writte
 | Inserted money | The coins the current customer has put in and has not spent or got back yet       |
 | Return coins   | To give the customer back the same coins they inserted, without buying anything   |
 | Change         | The coins the machine gives back after a purchase when the customer paid too much |
+| Product        | Something the machine sells, with its own price: Water, Juice or Soda             |
+| Product stock  | The units of each product that the machine has left to sell                       |
+| Coin stock     | The coins the machine owns. It does not include the inserted money                |
