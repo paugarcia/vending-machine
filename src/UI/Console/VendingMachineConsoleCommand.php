@@ -18,6 +18,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
+    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+C to leave.';
+    private const string PROMPT = '> ';
+
     public function __construct(
         private readonly InsertCoinHandler $insertCoin,
         private readonly ReturnCoinsHandler $returnCoins,
@@ -27,15 +30,25 @@ final class VendingMachineConsoleCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $stream = $input instanceof StreamableInputInterface ? $input->getStream() : null;
+        $stream = ($input instanceof StreamableInputInterface ? $input->getStream() : null) ?? STDIN;
+        $isSomeoneTyping = stream_isatty($stream);
 
-        while (($line = fgets($stream ?? STDIN)) !== false) {
+        if ($isSomeoneTyping) {
+            $output->writeln(self::WELCOME);
+            $output->write(self::PROMPT);
+        }
+
+        while (($line = fgets($stream)) !== false) {
             foreach ($this->actionsIn($line) as $action) {
                 $answer = $this->answerTo($action);
 
                 if ($answer !== []) {
                     $output->writeln('-> ' . implode(', ', $answer), OutputInterface::OUTPUT_RAW);
                 }
+            }
+
+            if ($isSomeoneTyping) {
+                $output->write(self::PROMPT);
             }
         }
 

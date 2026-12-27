@@ -33,6 +33,23 @@ final class VendingMachineConsoleCommandTest extends TestCase
         self::assertSame("-> UNKNOWN ACTION\n-> 0.10\n", $this->answersTo('0.10, DANCE, RETURN-COIN'));
     }
 
+    public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
+    {
+        $console = dirname(__DIR__, 4) . '/bin/console';
+        $process = proc_open(['php', $console, 'vending-machine', '--env=test'], [['pty'], ['pipe', 'w']], $pipes);
+        self::assertIsResource($process);
+        $endOfInput = "\x04";
+
+        fwrite($pipes[0], "0.10, RETURN-COIN\n{$endOfInput}");
+        $answers = stream_get_contents($pipes[1]);
+        proc_close($process);
+
+        self::assertSame(
+            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+C to leave.\n> -> 0.10\n> ",
+            $answers,
+        );
+    }
+
     private function answersTo(string ...$lines): string
     {
         $vendingMachines = new InMemoryVendingMachineRepository();
