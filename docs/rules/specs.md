@@ -8,11 +8,22 @@ Specs live in [docs/specs/](../specs/README.md) and always describe the current 
 - New or changed business behaviour needs a spec.
 - Refactors, tooling and fixes that restore the behaviour already specified do not.
 
+A feature is a change; a spec is what remains after it. A new feature does not always mean a new spec:
+
+| The change brings...                             | What to do                                                             |
+|--------------------------------------------------|------------------------------------------------------------------------|
+| A capability the machine did not have            | Write a new spec                                                       |
+| A change to a capability it already has          | Edit its spec                                                          |
+| A new capability that also changes another one   | Write a new spec that [amends](#changing-an-existing-spec) the other   |
+
 ## Content
+
+A spec is a map of business decisions: what the machine does and why. How it is built belongs elsewhere.
+If the code were rewritten with other classes and folders, every sentence of the spec should still be true.
 
 - Copy [0000-template.md](../specs/0000-template.md) to `NNNN-kebab-case-title.md`, using the next free number, and add it to the [index](../specs/README.md#index).
 - Cover one business capability per spec, short enough to review in one sitting.
-- Describe behaviour, not implementation. Leave out namespaces, folders, class suffixes and patterns: a refactor should not force a spec to change.
+- Leave out namespaces, folders, class suffixes and patterns.
 - Use the terms of the [glossary](../specs/README.md#glossary). Agree a new term with the user and add it there before using it.
 - State each rule in one spec only. Other specs link to it.
 - Cover every rule with at least one example.
