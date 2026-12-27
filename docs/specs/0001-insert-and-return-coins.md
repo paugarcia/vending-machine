@@ -1,6 +1,6 @@
 # 0001: Insert and return coins
 
-- **Status:** `Accepted`
+- **Status:** `Implemented`
 
 ## Context
 
@@ -17,18 +17,19 @@ Before buying anything, the customer has to put money in the machine, and can ch
 
 ## Examples
 
-| #   | Given                             | When                     | Then                                                              | Verified by |
-|-----|-----------------------------------|--------------------------|-------------------------------------------------------------------|-------------|
-| E1  | No inserted money                 | Insert 0.05              | The inserted money is 0.05; no answer                             |             |
-| E2  | No inserted money                 | Insert 1, 0.25 and 0.10  | The inserted money is 1.35; no answer                             |             |
-| E3  | 0.25 inserted                     | Insert 0.50              | Answers `COIN NOT ACCEPTED`; the inserted money is 0.25           |             |
-| E4  | 0.10 and 0.10 inserted            | `RETURN-COIN`            | Gives back 0.10 and 0.10; the inserted money is 0                 |             |
-| E5  | 1 inserted                        | `RETURN-COIN`            | Gives back 1; the inserted money is 0                             |             |
-| E6  | No inserted money                 | `RETURN-COIN`            | Gives back no coins and answers `NO COIN INSERTED`                |             |
-| E7  | 0.10 inserted and then given back | `RETURN-COIN`            | Gives back no coins and answers `NO COIN INSERTED`                |             |
-| E8  | 1, 0.25 and 0.10 inserted         | `RETURN-COIN`            | Gives back 1, 0.25 and 0.10, in that order                        |             |
-| E9  | 29 coins of 0.05 inserted         | Insert 0.05              | The inserted money is 1.50; no answer                             |             |
-| E10 | 30 coins of 0.05 inserted         | Insert 0.05              | Answers `TOO MANY COINS`; the inserted money is 1.50              |             |
+| #   | Given                             | When                     | Then                                                              | Verified by                                                   |
+|-----|-----------------------------------|--------------------------|-------------------------------------------------------------------|---------------------------------------------------------------|
+| E1  | No inserted money                 | Insert 0.05              | The inserted money is 0.05; no answer                             | `VendingMachineTest`, `VendingMachineConsoleCommandTest`      |
+| E2  | No inserted money                 | Insert 1, 0.25 and 0.10  | The inserted money is 1.35; no answer                             | `VendingMachineTest`, `VendingMachineConsoleCommandTest`      |
+| E3  | 0.25 inserted                     | Insert 0.50              | Answers `COIN NOT ACCEPTED`; the inserted money is 0.25           | `InsertCoinHandlerTest`, `the-coin-is-not-accepted.txt`       |
+| E4  | 0.10 and 0.10 inserted            | `RETURN-COIN`            | Gives back 0.10 and 0.10; the inserted money is 0                 | `VendingMachineTest`, `the-customer-changes-their-mind.txt`   |
+| E5  | 1 inserted                        | `RETURN-COIN`            | Gives back 1; the inserted money is 0                             | `VendingMachineTest`                                          |
+| E6  | No inserted money                 | `RETURN-COIN`            | Gives back no coins and answers `NO COIN INSERTED`                | `VendingMachineTest`, `there-is-nothing-to-return.txt`        |
+| E7  | 0.10 inserted and then given back | `RETURN-COIN`            | Gives back no coins and answers `NO COIN INSERTED`                | `VendingMachineTest`                                          |
+| E8  | 1, 0.25 and 0.10 inserted         | `RETURN-COIN`            | Gives back 1, 0.25 and 0.10, in that order                        | `VendingMachineTest`                                          |
+| E9  | 29 coins of 0.05 inserted         | Insert 0.05              | The inserted money is 1.50; no answer                             | `VendingMachineTest`                                          |
+| E10 | 30 coins of 0.05 inserted         | Insert 0.05              | Answers `TOO MANY COINS`; the inserted money is 1.50              | `VendingMachineTest`, `the-machine-is-full-of-coins.txt`      |
+| E11 | 30 coins of 0.05 inserted         | Insert 0.50              | Answers `COIN NOT ACCEPTED`; the inserted money is 1.50           | `InsertCoinHandlerTest`                                       |
 
 ## Decisions
 

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Repository\VendingMachineRepository;
+use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {
@@ -16,4 +18,6 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Domain/',
             __DIR__ . '/../src/Infrastructure/Symfony/',
         ]);
+
+    $services->alias(VendingMachineRepository::class, InMemoryVendingMachineRepository::class);
 };

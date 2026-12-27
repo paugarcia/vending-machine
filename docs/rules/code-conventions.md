@@ -34,5 +34,7 @@ Target the PHP version required by `composer.json`, and prefer its native featur
 ## Exceptions
 
 - Give each broken rule its own exception, named after the problem and ending in `Exception`.
-- Let the exception build its own message from typed parameters, instead of receiving the text from the caller.
+- Let the exception own its message, instead of receiving the text from the caller:
+  - Keep a fixed message in `private const string MESSAGE`.
+  - Keep a message that needs values in `private const string MESSAGE_TEMPLATE`, and build it with `sprintf` from typed parameters.
 - Never swallow an exception. Catch it only where it can be handled or translated.
