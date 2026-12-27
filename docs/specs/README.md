@@ -17,4 +17,5 @@ The single source of the domain terms. Specs and code use them exactly as writte
 |----------------|-----------------------------------------------------------------------------------|
 | Accepted coin  | A coin of a value that the machine takes                                          |
 | Inserted money | The coins the current customer has put in and has not spent or got back yet       |
+| Return coins   | To give the customer back the same coins they inserted, without buying anything   |
 | Change         | The coins the machine gives back after a purchase when the customer paid too much |
