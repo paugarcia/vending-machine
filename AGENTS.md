@@ -1,0 +1,48 @@
+# AGENTS.md
+
+Guidance for everyone who works in this repository, humans and AI agents alike.
+This file holds the rules that always apply and points to the detailed ones.
+"The user" is the maintainer of the project, who takes the decisions and approves the changes.
+
+## Always
+
+- **Write everything in English:** code, tests, documentation, commit messages, branch names and pull requests. The conversation with the user may be in any language; what reaches the repository may not.
+- **Do not invent business decisions.** When a requirement is silent or ambiguous, ask the user and record the answer, with its reason, in the documentation.
+- **Do not add code without a need.** Build what the current change requires, not what a future one might.
+
+## Ask the user first
+
+Get explicit approval before you:
+
+- push, or open or merge a pull request;
+- amend, rebase or otherwise rewrite existing commits, or bypass a hook;
+- add, remove or upgrade a dependency;
+- weaken or disable a check, a test or a rule.
+
+## Read before you act
+
+Agents do not load these files on their own. Read the matching one before you start.
+
+| Before you...                        | Read                                                             |
+|--------------------------------------|------------------------------------------------------------------|
+| Create a branch or a commit          | [docs/rules/commits.md](docs/rules/commits.md)                   |
+| Open, update or merge a pull request | [docs/rules/pull-requests.md](docs/rules/pull-requests.md)       |
+| Write or change PHP code             | [docs/rules/code-conventions.md](docs/rules/code-conventions.md) |
+| Write or change tests                | [docs/rules/testing.md](docs/rules/testing.md)                   |
+
+## Definition of done
+
+A change is done when:
+
+1. it does what was asked, and nothing unrelated;
+2. new or changed behaviour is covered by tests, and the whole suite passes;
+3. the documentation it affects is updated in the same pull request;
+4. the user has reviewed it.
+
+Report what was verified and what was not. Never present a skipped or failing check as passed.
+
+## Changing the rules
+
+- Each rule lives in one file only. Link to it instead of repeating it.
+- When a decision changes a rule, update the rule in the same pull request and explain the reason in the commit body.
+- Add a rule file when there are rules to put in it, and list it in the table above.
