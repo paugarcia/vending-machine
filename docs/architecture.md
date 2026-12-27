@@ -34,7 +34,7 @@ All our classes are in `src/`, split into four layers:
 
 - UI and Infrastructure never depend on each other. The Symfony container connects them.
 - UI only knows Application. Commands and results carry plain data, never domain objects. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
-- Architecture tests check these dependencies in CI, so we cannot merge if one is broken. We will add them before the first business class.
+- The [architecture tests](../tests/Architecture/LayersTest.php) check these dependencies. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
 > [!IMPORTANT]
 > **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only loads the machine, calls it and saves it: if a handler has to check a price, the stock or the coins, that logic belongs in the machine.
