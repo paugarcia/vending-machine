@@ -1,0 +1,7 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+        - .php-cs-fixer.dist.php
+    tmpDir: .phpstan.cache
