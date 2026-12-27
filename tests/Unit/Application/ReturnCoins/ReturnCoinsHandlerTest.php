@@ -33,7 +33,7 @@ final class ReturnCoinsHandlerTest extends TestCase
 
     private function vendingMachinesWithCoins(): CopyingVendingMachineRepository
     {
-        $vendingMachine = new VendingMachine();
+        $vendingMachine = VendingMachine::empty();
         $vendingMachine->insertCoin(Coin::One);
         $vendingMachine->insertCoin(Coin::TenCents);
 

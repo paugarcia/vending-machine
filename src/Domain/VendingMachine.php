@@ -10,11 +10,11 @@ use App\Domain\ValueObject\InsertedMoney;
 
 final class VendingMachine
 {
-    private InsertedMoney $insertedMoney;
+    private function __construct(private InsertedMoney $insertedMoney) {}
 
-    public function __construct()
+    public static function empty(): self
     {
-        $this->insertedMoney = InsertedMoney::none();
+        return new self(InsertedMoney::none());
     }
 
     public function insertCoin(Coin $coin): void

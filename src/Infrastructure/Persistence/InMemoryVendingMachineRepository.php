@@ -13,7 +13,7 @@ final class InMemoryVendingMachineRepository implements VendingMachineRepository
 
     public function __construct()
     {
-        $this->vendingMachine = new VendingMachine();
+        $this->vendingMachine = VendingMachine::empty();
     }
 
     public function get(): VendingMachine
