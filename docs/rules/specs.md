@@ -18,7 +18,7 @@ A feature is a change; a spec is what remains after it. A new feature does not a
 
 ## Content
 
-A spec is a map of business decisions: what the machine does and why. How it is built belongs elsewhere.
+A spec is a map of business decisions: what the machine does and why. How it is built belongs in the code, and the technical decisions that affect the whole project in [docs/architecture.md](../architecture.md).
 If the code were rewritten with other classes and folders, every sentence of the spec should still be true.
 
 - Copy [0000-template.md](../specs/0000-template.md) to `NNNN-kebab-case-title.md`, using the next free number, and add it to the [index](../specs/README.md#index).
