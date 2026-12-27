@@ -1,6 +1,8 @@
 # Code conventions
 
-These rules apply to every PHP file. Formatting follows [PER Coding Style](https://www.php-fig.org/per/coding-style/).
+These rules apply to every PHP file. Formatting follows [PER Coding Style](https://www.php-fig.org/per/coding-style/), and `make cs-fix` applies it.
+
+Target the PHP version required by `composer.json`, and prefer its native features to custom code or libraries.
 
 ## Types
 

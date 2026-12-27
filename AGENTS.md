@@ -10,6 +10,22 @@ This file holds the rules that always apply and points to the detailed ones.
 - **Do not invent business decisions.** When a requirement is silent or ambiguous, ask the user and record the answer, with its reason, in the documentation.
 - **Do not add code without a need.** Build what the current change requires, not what a future one might.
 
+## Commands
+
+Run everything through `make`, which uses the Docker container. Never run `php` or `composer` on the host.
+
+| Command         | What it does                           |
+|-----------------|----------------------------------------|
+| `make build`    | Builds the Docker image                |
+| `make install`  | Installs the dependencies              |
+| `make shell`    | Opens a shell in the container         |
+| `make cs`       | Checks the code style                  |
+| `make cs-fix`   | Fixes the code style                   |
+| `make phpstan`  | Runs the static analysis               |
+| `make test`     | Runs the tests                         |
+| `make coverage` | Runs the tests with a coverage report  |
+| `make qa`       | Runs `cs`, `phpstan` and `test`        |
+
 ## Ask the user first
 
 Get explicit approval before you:
@@ -35,9 +51,10 @@ Agents do not load these files on their own. Read the matching one before you st
 A change is done when:
 
 1. it does what was asked, and nothing unrelated;
-2. new or changed behaviour is covered by tests, and the whole suite passes;
-3. the documentation it affects is updated in the same pull request;
-4. the user has reviewed it.
+2. new or changed behaviour is covered by tests;
+3. `make qa` passes;
+4. the documentation it affects is updated in the same pull request;
+5. the user has reviewed it.
 
 Report what was verified and what was not. Never present a skipped or failing check as passed.
 
