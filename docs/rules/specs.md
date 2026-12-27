@@ -27,7 +27,7 @@ If the code were rewritten with other classes and folders, every sentence of the
 - Use the terms of the [glossary](../specs/README.md#glossary). Agree a new term with the user and add it there before using it.
 - State each rule in one spec only. Other specs link to it.
 - Cover every rule with at least one example.
-- In "Verified by", name the test class that proves the example, not the method, so that renaming a test does not change the spec.
+- In "Verified by", name the test class or scenario file that proves the example, not the method or scenario, so that renaming a test does not change the spec.
 - Never renumber or reuse the number of a rule, example or decision. Leave a removed one in place, marked as removed.
 
 ## Status
