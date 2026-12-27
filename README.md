@@ -53,3 +53,7 @@ Paying more than the price:
 1, GET-WATER
 -> WATER, 0.25, 0.10
 ```
+
+## Use of AI
+
+Developed with AI assistance (Claude). Specs, design decisions and final review are mine.
