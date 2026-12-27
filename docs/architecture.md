@@ -23,22 +23,26 @@ flowchart LR
 
 ## Layers
 
-All the code lives in `src/`, in one of four layers:
+All the classes of the application live in `src/`, in one of four layers:
 
 | Layer          | Contains                                                             | May depend on                                    |
 |----------------|----------------------------------------------------------------------|--------------------------------------------------|
 | Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
 | Application    | One use case per action: it loads the machine, calls it and saves it | Domain                                           |
-| Infrastructure | The adapters the application uses, such as the storage               | Domain, Application, Symfony and other libraries |
-| UI             | The adapters that use the application: console commands today, controllers if an API is added | Application, Domain, Symfony and other libraries |
+| Infrastructure | The adapters the application uses, such as the storage               | Domain, Symfony and other libraries              |
+| UI             | The adapters that use the application: console commands today, controllers if an API is added | Application, Symfony and other libraries |
 
 - UI and Infrastructure never depend on each other. The Symfony container connects them.
+- UI knows only Application. Commands and results carry plain data, never objects of Domain. Business exceptions extend PHP's `DomainException`, so that UI can show their message without depending on Domain.
 - Use cases coordinate and never decide. A business rule in a use case belongs in the domain.
 - Architecture tests check these dependencies in CI, so breaking one blocks the merge. They are added before the first business class.
 
 ## Folders
 
 ```
+bin/
+  console             the entry point, which starts the kernel
+config/               Symfony configuration, which connects each port with its adapter
 src/
   Domain/
     VendingMachine    the aggregate, directly in the root
@@ -75,10 +79,10 @@ tests/
 
 ### D2: The machine is a single aggregate
 
-- **Decision:** products, coins for change and inserted money belong to one aggregate, the machine. Every change of state goes through it.
+- **Decision:** products, coins for change and inserted money belong to one aggregate, the machine. Every change of state goes through it, and it checks every rule before it changes anything.
 - **Alternatives:** separate aggregates for products, coins and inserted money, coordinated by the use cases.
-- **Reasons:** a purchase touches all three at once, and must happen completely or not at all. With separate aggregates, a failure halfway could take a product out of stock without giving the change.
-- **Consequences:** the aggregate could grow into a class that does everything. To avoid it, the logic is shared out among small entities and value objects inside the domain. It would be reconsidered if several machines shared their stock or many users changed the same machine at once.
+- **Reasons:** a purchase touches all three at once, and must happen completely or not at all. With separate aggregates, a failure halfway could take a product out of stock without giving the change. Checking first means that a rejected action leaves the machine as it was, without having to undo anything.
+- **Consequences:** the aggregate could grow into a class that does everything. To avoid it, the logic is shared out among small value objects inside the domain. It would be reconsidered if several machines shared their stock or many users changed the same machine at once.
 
 ### D3: The full Symfony framework, only in UI and Infrastructure
 
@@ -89,14 +93,14 @@ tests/
 
 ### D4: State in memory, behind a port
 
-- **Decision:** in this first version, the state of the machine lives in memory, behind a storage port. The machine starts with an initial stock of products and of coins for change.
+- **Decision:** in this first version, the state of the machine lives in memory, behind a storage port. The adapter keeps the machine itself, not a copy.
 - **Alternatives:** a JSON file; a database.
 - **Reasons:** it is the simplest option that supports the whole purchase flow, and the port lets another storage replace it without touching the business rules.
-- **Consequences:** the state lasts as long as the process, so the console has to be an interactive session: with one process per action, the inserted coins would be lost between actions. Closing it resets the machine. Keeping the state between sessions is left for a later version.
+- **Consequences:** the state lasts as long as the process, so the console has to be an interactive session: with one process per action, the inserted coins would be lost between actions. Closing it loses the state. What the machine contains when it starts is business behaviour, so a spec defines it. As the adapter does not keep copies, a change is visible even if the use case forgets to save it, so the tests of each use case have to check that it saves. Keeping the state between sessions is left for a later version.
 
 ### D5: One command and one handler per use case, without a bus
 
-- **Decision:** each action is an immutable command with its data, and a handler that runs it. UI calls the handler directly.
+- **Decision:** each action is an immutable command with plain data, and a handler that runs it and returns plain data when there is something to show. UI calls the handler directly.
 - **Alternatives:** the same handlers behind a command bus; one application service with a method per action.
 - **Reasons:** each use case is explicit and tested on its own. A single service tends to grow and mix them.
-- **Consequences:** without a bus there is no common place for concerns such as logging or transactions. It would be reconsidered when several use cases need one.
+- **Consequences:** without a bus there is no common place for concerns such as logging or transactions. It would be reconsidered when several use cases need one. Handlers have to translate between plain data and the objects of the domain, in exchange for a UI that does not depend on them.
