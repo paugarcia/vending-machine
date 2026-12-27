@@ -1,0 +1,53 @@
+# Specs
+
+The project follows spec-driven development: what the machine must do is agreed in a spec before it is coded.
+Specs live in [docs/specs/](../specs/README.md) and always describe the current system. Git keeps the past.
+
+## When a spec is needed
+
+- New or changed business behaviour needs a spec.
+- Refactors, tooling and fixes that restore the behaviour already specified do not.
+
+## Content
+
+- Copy [0000-template.md](../specs/0000-template.md) to `NNNN-kebab-case-title.md`, using the next free number, and add it to the [index](../specs/README.md#index).
+- Cover one business capability per spec, short enough to review in one sitting.
+- Describe behaviour, not implementation. Leave out namespaces, folders, class suffixes and patterns: a refactor should not force a spec to change.
+- Use the terms of the [glossary](../specs/README.md#glossary). Agree a new term with the user and add it there before using it.
+- State each rule in one spec only. Other specs link to it.
+- Cover every rule with at least one example.
+- In "Verified by", name the test class that proves the example, not the method, so that renaming a test does not change the spec.
+- Never renumber or reuse the number of a rule, example or decision. Leave a removed one in place, marked as removed.
+
+## Status
+
+The status is written only in the spec itself, and is always one of these:
+
+| Status        | Meaning                                                      |
+|---------------|--------------------------------------------------------------|
+| `Draft`       | It is being written or still has open questions              |
+| `Accepted`    | The user has approved it and it is ready to be implemented   |
+| `Implemented` | The code does what it says, and "Verified by" is filled in   |
+| `Superseded`  | Another spec replaces it completely                          |
+| `Discarded`   | It was decided not to do it, and the spec explains why       |
+
+Never delete a spec that has reached `main`.
+
+## Workflow
+
+1. **Spec pull request:** contains only the spec, its index entry and its glossary terms. Resolve every open question and mark it `Accepted` before merging.
+2. **Development pull request:** contains the code and the tests of an `Accepted` spec. Fill in "Verified by" and mark it `Implemented`.
+
+## Changing an existing spec
+
+Changing an earlier spec is normal. Doing it without saying so is not.
+
+| Case                                       | What to do                                                                       |
+|--------------------------------------------|----------------------------------------------------------------------------------|
+| A typo or a clarification                  | Edit the spec and explain it in the commit                                       |
+| A new spec changes a rule or a decision    | Declare it in the new spec, under "Amends", with the reason                      |
+| A rule or a decision changes on its own    | Agree the change with the user, edit the spec and explain the reason in the commit body |
+| Another spec replaces it completely        | Mark it `Superseded` and link the new one                                        |
+
+- Edit the earlier spec in the same pull request as the code and the tests that change with it, so that `main` never describes behaviour that does not exist. The new spec announces the change; the development pull request applies it.
+- When the need for a change appears in the middle of a development, stop and agree it with the user before going on. Never adjust a spec afterwards to match the code.
