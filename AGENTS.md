@@ -8,6 +8,7 @@ This file holds the rules that always apply and points to the detailed ones.
 
 - **Write everything in English:** code, tests, documentation, commit messages, branch names and pull requests. The conversation with the user may be in any language; what reaches the repository may not.
 - **Do not invent business decisions.** When a requirement is silent or ambiguous, ask the user and record the answer, with its reason, in the documentation.
+- **Write the spec first.** Do not implement business behaviour without an accepted spec.
 - **Do not add code without a need.** Build what the current change requires, not what a future one might.
 
 ## Commands
@@ -43,6 +44,7 @@ Agents do not load these files on their own. Read the matching one before you st
 |--------------------------------------|------------------------------------------------------------------|
 | Create a branch or a commit          | [docs/rules/commits.md](docs/rules/commits.md)                   |
 | Open, update or merge a pull request | [docs/rules/pull-requests.md](docs/rules/pull-requests.md)       |
+| Write, implement or change a spec    | [docs/rules/specs.md](docs/rules/specs.md)                       |
 | Write or change PHP code             | [docs/rules/code-conventions.md](docs/rules/code-conventions.md) |
 | Write or change tests                | [docs/rules/testing.md](docs/rules/testing.md)                   |
 
