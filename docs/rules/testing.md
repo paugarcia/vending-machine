@@ -32,6 +32,7 @@ Test each behaviour at the lowest level that can prove it.
 - Check one behaviour per test, with its setup, action and assertion easy to tell apart.
 - Use a data provider when the same rule applies to several values, and name each case.
 - Assert on results and visible state, not on how the code reaches them.
+- In a unit test, check the class of an exception and not its message. What the customer reads is checked in the acceptance scenarios, with the exact text.
 
 ## Test doubles
 
