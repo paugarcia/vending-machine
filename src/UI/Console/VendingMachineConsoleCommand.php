@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\UI\Console;
 
+use App\Application\BuyProduct\BuyProductCommand;
+use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinCommand;
 use App\Application\InsertCoin\InsertCoinHandler;
 use App\Application\ReturnCoins\ReturnCoinsCommand;
@@ -18,12 +20,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
-    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+D to leave.';
+    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
 
     public function __construct(
         private readonly InsertCoinHandler $insertCoin,
         private readonly ReturnCoinsHandler $returnCoins,
+        private readonly BuyProductHandler $buyProduct,
     ) {
         parent::__construct();
     }
@@ -74,6 +77,9 @@ final class VendingMachineConsoleCommand extends Command
             return match (true) {
                 is_numeric($action) => $this->insertCoin($action),
                 $action === 'RETURN-COIN' => ($this->returnCoins)(new ReturnCoinsCommand()),
+                $action === 'GET-WATER' => ($this->buyProduct)(new BuyProductCommand('WATER')),
+                $action === 'GET-JUICE' => ($this->buyProduct)(new BuyProductCommand('JUICE')),
+                $action === 'GET-SODA' => ($this->buyProduct)(new BuyProductCommand('SODA')),
                 default => ['UNKNOWN ACTION'],
             };
         } catch (DomainException $exception) {

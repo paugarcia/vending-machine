@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\BuyProduct;
+
+use App\Domain\Repository\VendingMachineRepository;
+use App\Domain\ValueObject\Coin;
+use App\Domain\ValueObject\Product;
+
+final readonly class BuyProductHandler
+{
+    public function __construct(private VendingMachineRepository $vendingMachines) {}
+
+    /**
+     * @return list<string>
+     */
+    public function __invoke(BuyProductCommand $command): array
+    {
+        $product = Product::from($command->product);
+        $vendingMachine = $this->vendingMachines->get();
+        $change = $vendingMachine->sell($product);
+        $this->vendingMachines->save($vendingMachine);
+
+        return [$product->value, ...array_map(static fn(Coin $coin): string => $coin->value, $change)];
+    }
+}

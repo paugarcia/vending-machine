@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Integration\UI\Console;
 
+use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinHandler;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
+use App\Domain\ValueObject\Coin;
+use App\Domain\ValueObject\CoinStock;
+use App\Domain\ValueObject\Product;
+use App\Domain\ValueObject\ProductStock;
+use App\Domain\VendingMachine;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use App\UI\Console\VendingMachineConsoleCommand;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -33,6 +40,30 @@ final class VendingMachineConsoleCommandTest extends TestCase
         self::assertSame("-> UNKNOWN ACTION\n-> 0.10\n", $this->answersTo('0.10, DANCE, RETURN-COIN'));
     }
 
+    #[DataProvider('purchases')]
+    public function test_it_answers_a_purchase_when_the_machine_is_loaded(string $actions, string $answers): void
+    {
+        $vendingMachine = VendingMachine::loadedWith(
+            new ProductStock(Product::cases()),
+            new CoinStock([Coin::TwentyFiveCents, Coin::TenCents]),
+        );
+
+        self::assertSame($answers, $this->answersOf($vendingMachine, $actions));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function purchases(): iterable
+    {
+        yield 'the exact price of a soda' => ['1, 0.25, 0.25, GET-SODA', "-> SODA\n"];
+        yield 'the exact price of a juice' => ['1, GET-JUICE', "-> JUICE\n"];
+        yield 'more than the price of a water' => ['1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
+        yield 'not enough money' => ['1, GET-SODA, RETURN-COIN', "-> NOT ENOUGH MONEY\n-> 1\n"];
+        yield 'no exact change' => ['1, 0.05, GET-JUICE, RETURN-COIN', "-> NO EXACT CHANGE\n-> 1, 0.05\n"];
+        yield 'a product the machine does not sell' => ['1, GET-TEA, RETURN-COIN', "-> UNKNOWN ACTION\n-> 1\n"];
+    }
+
     public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
     {
         $console = dirname(__DIR__, 4) . '/bin/console';
@@ -45,17 +76,24 @@ final class VendingMachineConsoleCommandTest extends TestCase
         proc_close($process);
 
         self::assertSame(
-            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, RETURN-COIN. Press Ctrl+D to leave.\n> -> 0.10\n> ",
+            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN. Press Ctrl+D to leave.\n> -> 0.10\n> ",
             $answers,
         );
     }
 
     private function answersTo(string ...$lines): string
     {
+        return $this->answersOf(VendingMachine::empty(), ...$lines);
+    }
+
+    private function answersOf(VendingMachine $vendingMachine, string ...$lines): string
+    {
         $vendingMachines = new InMemoryVendingMachineRepository();
+        $vendingMachines->save($vendingMachine);
         $console = new CommandTester(new VendingMachineConsoleCommand(
             new InsertCoinHandler($vendingMachines),
             new ReturnCoinsHandler($vendingMachines),
+            new BuyProductHandler($vendingMachines),
         ));
         $console->setInputs(array_values($lines));
         $console->execute([]);
