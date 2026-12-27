@@ -54,6 +54,27 @@ Paying more than the price:
 -> WATER, 0.25, 0.10
 ```
 
+## Requirements
+
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2
+- GNU Make
+
+PHP and Composer are not needed: every command runs in a container.
+
+## Getting started
+
+```bash
+make build     # build the Docker image
+make install   # install the dependencies
+make qa        # check the code style, analyse the code and run the tests
+```
+
+Run `make help` to list every command. The same checks run in CI on every pull request.
+
+## Contributing
+
+The rules of the project are in [AGENTS.md](AGENTS.md).
+
 ## Use of AI
 
 Developed with AI assistance (Claude). Specs, design decisions and final review are mine.

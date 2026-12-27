@@ -14,6 +14,7 @@ The history is documentation: someone reading it in order should understand how 
 - Give each commit one intent. Split unrelated changes; do not split one change just to spread its files.
 - Keep tests in the same commit as the behaviour they verify.
 - Order commits so that each one makes sense after the previous one and leaves the project working.
+- Run `make qa` before every commit, and do not commit while it fails.
 - Review the status and the diff before staging, and stage files by name. Do not use `git add -A`.
 - Do not commit generated files, dependencies, secrets or local editor settings.
 
