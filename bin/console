@@ -5,9 +5,14 @@ declare(strict_types=1);
 
 use App\Infrastructure\Symfony\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$environment = getenv('APP_ENV') ?: 'dev';
+$input = new ArgvInput();
+$defaultEnvironment = getenv('APP_ENV') ?: 'dev';
+$requestedEnvironment = $input->getParameterOption(['--env', '-e'], $defaultEnvironment, true);
+$environment = is_string($requestedEnvironment) ? $requestedEnvironment : $defaultEnvironment;
+$debug = $environment !== 'prod' && !$input->hasParameterOption('--no-debug', true);
 
-new Application(new Kernel($environment, $environment !== 'prod'))->run();
+new Application(new Kernel($environment, $debug))->run($input);
