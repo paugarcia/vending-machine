@@ -46,8 +46,12 @@ Never delete a spec that has reached `main`.
 
 ## Workflow
 
+Defining a spec and developing it are separate pull requests. The first one discusses what the machine must do, and the second one how it is built, so a business decision is agreed before any code depends on it and is never lost in a code review.
+
 1. **Spec pull request:** contains only the spec, its index entry and its glossary terms. Resolve every open question and mark it `Accepted` before merging.
 2. **Development pull request:** contains the code and the tests of an `Accepted` spec. Fill in "Verified by" and mark it `Implemented`.
+
+A refactor that comes up while writing a spec goes in its own pull request.
 
 ## Changing an existing spec
 
