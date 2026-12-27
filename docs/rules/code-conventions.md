@@ -1,0 +1,36 @@
+# Code conventions
+
+These rules apply to every PHP file. Formatting follows [PER Coding Style](https://www.php-fig.org/per/coding-style/).
+
+## Types
+
+- Start every file with `declare(strict_types=1);`.
+- Declare the type of every parameter, property, constant and return value.
+- Do not silence static analysis errors. Fix the cause.
+- Add PHPDoc only for what native types cannot express, such as `list<Item>` or array shapes.
+
+## Classes
+
+- Make classes `final` by default, and open them only for a concrete need.
+- Prefer immutable objects: use `readonly` classes, or enums when the set of values is closed.
+- Make invalid objects impossible to create: validate on construction.
+- Prefer named constructors when they say more than `new`.
+- Depend on an interface where a real boundary exists, such as storage or input and output, not by default.
+
+## Naming
+
+- Name things after the concept they represent in the domain, and use the same word everywhere.
+- Use full words. Avoid abbreviations that hide the meaning.
+- Write enum cases in PascalCase and class constants in SCREAMING_SNAKE_CASE.
+
+## Methods
+
+- Give each method one job. When distinct steps pile up, extract them into methods with meaningful names.
+- Return early instead of nesting conditions.
+- Do not write comments that explain what the code does: rename, extract or introduce a type until they are not needed. The reason behind a decision belongs in the commit body or the documentation.
+
+## Exceptions
+
+- Give each broken rule its own exception, named after the problem and ending in `Exception`.
+- Let the exception build its own message from typed parameters, instead of receiving the text from the caller.
+- Never swallow an exception. Catch it only where it can be handled or translated.
