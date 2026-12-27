@@ -46,6 +46,7 @@ Agents do not load these files on their own. Read the matching one before you st
 | Open, update or merge a pull request | [docs/rules/pull-requests.md](docs/rules/pull-requests.md)       |
 | Write, implement or change a spec    | [docs/rules/specs.md](docs/rules/specs.md)                       |
 | Write or change PHP code             | [docs/rules/code-conventions.md](docs/rules/code-conventions.md) |
+| Add a class or a dependency          | [docs/architecture.md](docs/architecture.md)                     |
 | Write or change tests                | [docs/rules/testing.md](docs/rules/testing.md)                   |
 
 ## Definition of done
