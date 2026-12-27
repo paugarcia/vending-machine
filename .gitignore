@@ -1,0 +1,23 @@
+# Dependencies
+/vendor/
+
+# Generated and runtime files
+/build/
+/var/
+
+# Tooling caches
+/.php-cs-fixer.cache
+/.phpstan.cache/
+/.phpunit.cache/
+
+# Local configuration
+.env.local
+.env.*.local
+/.claude/settings.local.json
+
+# Editors and operating systems
+/.idea/
+/.openidea/
+/.vscode/
+.DS_Store
+Thumbs.db
