@@ -7,9 +7,7 @@ namespace Tests\Integration\UI\Console;
 use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinHandler;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
-use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\CoinStock;
-use App\Domain\ValueObject\Product;
 use App\Domain\ValueObject\ProductStock;
 use App\Domain\VendingMachine;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
@@ -44,8 +42,8 @@ final class VendingMachineConsoleCommandTest extends TestCase
     public function test_it_answers_a_purchase_when_the_machine_is_stocked(string $actions, string $answers): void
     {
         $vendingMachine = VendingMachine::stockedWith(
-            new ProductStock(Product::cases()),
-            new CoinStock([Coin::TwentyFiveCents, Coin::TenCents]),
+            new ProductStock(['WATER' => 1, 'JUICE' => 1, 'SODA' => 1]),
+            new CoinStock(['0.25' => 1, '0.10' => 1]),
         );
 
         self::assertSame($answers, $this->answersOf($vendingMachine, $actions));

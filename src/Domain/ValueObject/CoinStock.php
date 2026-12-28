@@ -9,13 +9,13 @@ use App\Domain\Exception\NoExactChangeException;
 final readonly class CoinStock
 {
     /**
-     * @param list<Coin> $coins
+     * @param array<array-key, int> $counts
      */
-    public function __construct(private array $coins) {}
+    public function __construct(private array $counts) {}
 
     public function countOf(Coin $coin): int
     {
-        return count(array_keys($this->coins, $coin, true));
+        return $this->counts[$coin->value] ?? 0;
     }
 
     /**
@@ -23,7 +23,13 @@ final readonly class CoinStock
      */
     public function add(array $coins): self
     {
-        return new self([...$this->coins, ...$coins]);
+        $counts = $this->counts;
+
+        foreach ($coins as $coin) {
+            $counts[$coin->value] = ($counts[$coin->value] ?? 0) + 1;
+        }
+
+        return new self($counts);
     }
 
     /**
@@ -31,19 +37,19 @@ final readonly class CoinStock
      */
     public function remove(array $coins): self
     {
-        $remaining = $this->coins;
+        $counts = $this->counts;
 
         foreach ($coins as $coin) {
-            $position = array_search($coin, $remaining, true);
+            $count = $counts[$coin->value] ?? 0;
 
-            if ($position === false) {
+            if ($count === 0) {
                 throw new NoExactChangeException();
             }
 
-            unset($remaining[$position]);
+            $counts[$coin->value] = $count - 1;
         }
 
-        return new self(array_values($remaining));
+        return new self($counts);
     }
 
     /**

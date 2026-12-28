@@ -65,7 +65,7 @@ final class CoinStockTest extends TestCase
         yield 'the stock is empty' => [new CoinStock([]), 5];
         yield 'the coins do not add up to enough' => [self::stockOf(fives: 1, tens: 1), 20];
         yield 'the coins are too large' => [self::stockOf(tens: 10, twentyFives: 10), 5];
-        yield 'only coins of one could make it' => [new CoinStock([Coin::One]), 100];
+        yield 'only coins of one could make it' => [new CoinStock(['1' => 1]), 100];
     }
 
     public function test_it_keeps_the_coins_it_is_not_asked_to_remove(): void
@@ -85,10 +85,6 @@ final class CoinStockTest extends TestCase
 
     private static function stockOf(int $fives = 0, int $tens = 0, int $twentyFives = 0): CoinStock
     {
-        return new CoinStock([
-            ...array_fill(0, $fives, Coin::FiveCents),
-            ...array_fill(0, $tens, Coin::TenCents),
-            ...array_fill(0, $twentyFives, Coin::TwentyFiveCents),
-        ]);
+        return new CoinStock(['0.05' => $fives, '0.10' => $tens, '0.25' => $twentyFives]);
     }
 }

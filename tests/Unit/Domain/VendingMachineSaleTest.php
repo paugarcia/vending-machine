@@ -93,7 +93,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_says_the_product_is_sold_out_before_asking_for_more_money(): void
     {
-        $vendingMachine = VendingMachine::stockedWith(new ProductStock([Product::Water]), self::tenCoinsOfEachChangeValue());
+        $vendingMachine = VendingMachine::stockedWith(new ProductStock(['WATER' => 1]), self::tenCoinsOfEachChangeValue());
         $vendingMachine->insertCoin(Coin::One);
 
         $this->expectException(ProductSoldOutException::class);
@@ -123,7 +123,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_gives_the_change_with_smaller_coins_when_the_largest_one_does_not_fit(): void
     {
-        $coinStock = new CoinStock([Coin::TwentyFiveCents, Coin::TenCents, Coin::TenCents, Coin::TenCents]);
+        $coinStock = new CoinStock(['0.25' => 1, '0.10' => 3]);
         $vendingMachine = $this->machineWith($coinStock, Coin::One, Coin::TwentyFiveCents, Coin::FiveCents);
 
         self::assertSame([Coin::TenCents, Coin::TenCents, Coin::TenCents], $vendingMachine->sell(Product::Juice));
@@ -131,7 +131,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_never_gives_a_coin_of_one_as_change(): void
     {
-        $coinStock = new CoinStock([Coin::One, ...array_fill(0, 5, Coin::TwentyFiveCents), Coin::TenCents]);
+        $coinStock = new CoinStock(['1' => 1, '0.25' => 5, '0.10' => 1]);
         $vendingMachine = $this->machineWith($coinStock, Coin::One, Coin::One);
 
         self::assertSame([...array_fill(0, 5, Coin::TwentyFiveCents), Coin::TenCents], $vendingMachine->sell(Product::Water));
@@ -173,9 +173,9 @@ final class VendingMachineSaleTest extends TestCase
      */
     public static function rejectedPurchases(): iterable
     {
-        yield 'the product is sold out' => [ProductSoldOutException::class, new ProductStock([Product::Soda]), self::tenCoinsOfEachChangeValue(), Product::Water];
+        yield 'the product is sold out' => [ProductSoldOutException::class, new ProductStock(['SODA' => 1]), self::tenCoinsOfEachChangeValue(), Product::Water];
         yield 'there is not enough money' => [NotEnoughMoneyException::class, self::fiveUnitsOfEachProduct(), self::tenCoinsOfEachChangeValue(), Product::Soda];
-        yield 'there is no exact change' => [NoExactChangeException::class, self::fiveUnitsOfEachProduct(), new CoinStock([Coin::TwentyFiveCents]), Product::Water];
+        yield 'there is no exact change' => [NoExactChangeException::class, self::fiveUnitsOfEachProduct(), new CoinStock(['0.25' => 1]), Product::Water];
         yield 'the coin stock is empty' => [NoExactChangeException::class, self::fiveUnitsOfEachProduct(), new CoinStock([]), Product::Water];
     }
 
@@ -212,12 +212,12 @@ final class VendingMachineSaleTest extends TestCase
 
     private static function fiveUnitsOfEachProduct(): ProductStock
     {
-        return new ProductStock(array_merge(...array_fill(0, 5, Product::cases())));
+        return new ProductStock(['WATER' => 5, 'JUICE' => 5, 'SODA' => 5]);
     }
 
     private static function tenCoinsOfEachChangeValue(): CoinStock
     {
-        return new CoinStock(array_merge(...array_fill(0, 10, [Coin::FiveCents, Coin::TenCents, Coin::TwentyFiveCents])));
+        return new CoinStock(['0.05' => 10, '0.10' => 10, '0.25' => 10]);
     }
 
     /**
