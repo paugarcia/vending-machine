@@ -72,6 +72,15 @@ final class VendingMachineSaleTest extends TestCase
         self::assertSame([10, 9, 9, 1], $this->coinsIn($vendingMachine));
     }
 
+    public function test_it_keeps_the_coins_of_a_sale_when_it_already_has_the_maximum_of_a_restock(): void
+    {
+        $vendingMachine = $this->machineWith(['1=999'], Coin::One);
+
+        $vendingMachine->sell(Product::Juice);
+
+        self::assertSame(1000, $vendingMachine->coinStock->countOf(Coin::One));
+    }
+
     public function test_it_has_no_coins_to_return_after_a_sale(): void
     {
         $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
@@ -177,7 +186,7 @@ final class VendingMachineSaleTest extends TestCase
      */
     public static function rejectedPurchases(): iterable
     {
-        yield 'the product is sold out' => [ProductSoldOutException::class, ['SODA=1', ...self::TEN_COINS_OF_EACH_CHANGE_VALUE], Product::Water];
+        yield 'the product is sold out' => [ProductSoldOutException::class, ['WATER=0', 'SODA=1', ...self::TEN_COINS_OF_EACH_CHANGE_VALUE], Product::Water];
         yield 'there is not enough money' => [NotEnoughMoneyException::class, [...self::FIVE_UNITS_OF_EACH_PRODUCT, ...self::TEN_COINS_OF_EACH_CHANGE_VALUE], Product::Soda];
         yield 'there is no exact change' => [NoExactChangeException::class, [...self::FIVE_UNITS_OF_EACH_PRODUCT, '0.25=1'], Product::Water];
         yield 'the coin stock is empty' => [NoExactChangeException::class, self::FIVE_UNITS_OF_EACH_PRODUCT, Product::Water];

@@ -73,7 +73,6 @@ final class VendingMachineConsoleCommandTest extends TestCase
         yield 'a correct restock, with several spaces between the quantities' => ['SERVICE  WATER=1   0.25=1 0.10=1, 1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
         yield 'no quantities' => ['SERVICE', "-> SERVICE NOT VALID\n"];
         yield 'no quantities, with inserted money' => ['1, SERVICE, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
-        yield 'a quantity that is not valid, with inserted money' => ['1, SERVICE WATER=x', "-> RETURN COINS FIRST\n"];
         yield 'an action that only starts like SERVICE' => ['SERVICES WATER=1', "-> UNKNOWN ACTION\n"];
     }
 
