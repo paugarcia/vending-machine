@@ -9,6 +9,7 @@ How to write, implement and change them is defined in [docs/rules/specs.md](../r
 |------|-------|
 | [0001](0001-insert-and-return-coins.md) | Insert and return coins |
 | [0002](0002-buy-a-product.md) | Buy a product |
+| [0003](0003-load-the-machine.md) | Load the machine |
 
 ## Glossary
 
@@ -23,3 +24,5 @@ The single source of the domain terms. Specs and code use them exactly as writte
 | Product        | Something the machine sells, with its own price: Water, Juice or Soda             |
 | Product stock  | The units of each product that the machine has left to sell                       |
 | Coin stock     | The coins the machine owns. It does not include the inserted money                |
+| Technician     | The person who loads the machine                                                  |
+| Load           | To set the product stock and the coin stock with SERVICE                          |
