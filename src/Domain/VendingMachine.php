@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
+use App\Domain\Exception\CoinsNotReturnedException;
 use App\Domain\Exception\NoCoinInsertedException;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\CoinStock;
 use App\Domain\ValueObject\InsertedMoney;
 use App\Domain\ValueObject\Product;
 use App\Domain\ValueObject\ProductStock;
+use App\Domain\ValueObject\StockQuantities;
 
 final class VendingMachine
 {
@@ -21,12 +23,21 @@ final class VendingMachine
 
     public static function empty(): self
     {
-        return self::loadedWith(new ProductStock([]), new CoinStock([]));
+        return new self(ProductStock::empty(), CoinStock::empty(), InsertedMoney::none());
     }
 
-    public static function loadedWith(ProductStock $productStock, CoinStock $coinStock): self
+    /**
+     * @param list<string> $writtenQuantities
+     */
+    public function restock(array $writtenQuantities): void
     {
-        return new self($productStock, $coinStock, InsertedMoney::none());
+        if ($this->hasInsertedMoney()) {
+            throw new CoinsNotReturnedException();
+        }
+
+        $newQuantities = StockQuantities::fromWritten($writtenQuantities);
+        $this->productStock = $this->productStock->updatedWith($newQuantities);
+        $this->coinStock = $this->coinStock->updatedWith($newQuantities);
     }
 
     public function insertCoin(Coin $coin): void
@@ -39,7 +50,7 @@ final class VendingMachine
      */
     public function returnCoins(): array
     {
-        if ($this->insertedMoney->isEmpty()) {
+        if (!$this->hasInsertedMoney()) {
             throw new NoCoinInsertedException();
         }
 
@@ -64,5 +75,10 @@ final class VendingMachine
         $this->insertedMoney = InsertedMoney::none();
 
         return $change;
+    }
+
+    private function hasInsertedMoney(): bool
+    {
+        return !$this->insertedMoney->isEmpty();
     }
 }

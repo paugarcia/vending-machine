@@ -7,6 +7,7 @@ namespace Tests\Unit\Domain\ValueObject;
 use App\Domain\Exception\NoExactChangeException;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\CoinStock;
+use App\Domain\ValueObject\StockQuantities;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +27,7 @@ final class CoinStockTest extends TestCase
      */
     public static function possibleChanges(): iterable
     {
-        yield 'nothing to give' => [new CoinStock([]), 0, []];
+        yield 'nothing to give' => [CoinStock::empty(), 0, []];
         yield 'one coin of each value, from the largest to the smallest' => [
             self::stockOf(fives: 10, tens: 10, twentyFives: 10),
             40,
@@ -62,10 +63,10 @@ final class CoinStockTest extends TestCase
      */
     public static function impossibleChanges(): iterable
     {
-        yield 'the stock is empty' => [new CoinStock([]), 5];
+        yield 'the stock is empty' => [CoinStock::empty(), 5];
         yield 'the coins do not add up to enough' => [self::stockOf(fives: 1, tens: 1), 20];
         yield 'the coins are too large' => [self::stockOf(tens: 10, twentyFives: 10), 5];
-        yield 'only coins of one could make it' => [new CoinStock([Coin::One]), 100];
+        yield 'only coins of one could make it' => [CoinStock::empty()->add([Coin::One]), 100];
     }
 
     public function test_it_keeps_the_coins_it_is_not_asked_to_remove(): void
@@ -85,10 +86,6 @@ final class CoinStockTest extends TestCase
 
     private static function stockOf(int $fives = 0, int $tens = 0, int $twentyFives = 0): CoinStock
     {
-        return new CoinStock([
-            ...array_fill(0, $fives, Coin::FiveCents),
-            ...array_fill(0, $tens, Coin::TenCents),
-            ...array_fill(0, $twentyFives, Coin::TwentyFiveCents),
-        ]);
+        return CoinStock::empty()->updatedWith(StockQuantities::fromWritten(["0.05={$fives}", "0.10={$tens}", "0.25={$twentyFives}"]));
     }
 }
