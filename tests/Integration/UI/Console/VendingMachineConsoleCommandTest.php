@@ -41,9 +41,9 @@ final class VendingMachineConsoleCommandTest extends TestCase
     }
 
     #[DataProvider('purchases')]
-    public function test_it_answers_a_purchase_when_the_machine_is_loaded(string $actions, string $answers): void
+    public function test_it_answers_a_purchase_when_the_machine_is_stocked(string $actions, string $answers): void
     {
-        $vendingMachine = VendingMachine::loadedWith(
+        $vendingMachine = VendingMachine::stockedWith(
             new ProductStock(Product::cases()),
             new CoinStock([Coin::TwentyFiveCents, Coin::TenCents]),
         );

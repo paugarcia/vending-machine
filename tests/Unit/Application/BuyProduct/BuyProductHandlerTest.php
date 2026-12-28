@@ -34,7 +34,7 @@ final class BuyProductHandlerTest extends TestCase
 
     private function vendingMachinesReadyToSellWater(): CopyingVendingMachineRepository
     {
-        $vendingMachine = VendingMachine::loadedWith(
+        $vendingMachine = VendingMachine::stockedWith(
             new ProductStock([Product::Water]),
             new CoinStock([Coin::TenCents, Coin::TwentyFiveCents]),
         );

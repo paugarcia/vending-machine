@@ -93,7 +93,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_says_the_product_is_sold_out_before_asking_for_more_money(): void
     {
-        $vendingMachine = VendingMachine::loadedWith(new ProductStock([Product::Water]), self::tenCoinsOfEachChangeValue());
+        $vendingMachine = VendingMachine::stockedWith(new ProductStock([Product::Water]), self::tenCoinsOfEachChangeValue());
         $vendingMachine->insertCoin(Coin::One);
 
         $this->expectException(ProductSoldOutException::class);
@@ -156,7 +156,7 @@ final class VendingMachineSaleTest extends TestCase
     #[DataProvider('rejectedPurchases')]
     public function test_it_changes_nothing_when_it_rejects_a_purchase(string $reason, ProductStock $productStock, CoinStock $coinStock, Product $product): void
     {
-        $vendingMachine = VendingMachine::loadedWith($productStock, $coinStock);
+        $vendingMachine = VendingMachine::stockedWith($productStock, $coinStock);
         $vendingMachine->insertCoin(Coin::One);
         $units = $this->unitsIn($vendingMachine);
         $coins = $this->coinsIn($vendingMachine);
@@ -197,7 +197,7 @@ final class VendingMachineSaleTest extends TestCase
 
     private function machineWith(CoinStock $coinStock, Coin ...$insertedCoins): VendingMachine
     {
-        $vendingMachine = VendingMachine::loadedWith(self::fiveUnitsOfEachProduct(), $coinStock);
+        $vendingMachine = VendingMachine::stockedWith(self::fiveUnitsOfEachProduct(), $coinStock);
         $this->insert($vendingMachine, ...$insertedCoins);
 
         return $vendingMachine;
