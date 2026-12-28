@@ -53,18 +53,16 @@ final readonly class CoinStock
     {
         foreach (range($this->mostCoinsWithin($cents, Coin::TwentyFiveCents), 0) as $twentyFives) {
             $centsAfterTwentyFives = $cents - $twentyFives * Coin::TwentyFiveCents->cents();
+            $tens = $this->mostCoinsWithin($centsAfterTwentyFives, Coin::TenCents);
+            $centsAfterTens = $centsAfterTwentyFives - $tens * Coin::TenCents->cents();
+            $fives = $this->mostCoinsWithin($centsAfterTens, Coin::FiveCents);
 
-            foreach (range($this->mostCoinsWithin($centsAfterTwentyFives, Coin::TenCents), 0) as $tens) {
-                $centsAfterTens = $centsAfterTwentyFives - $tens * Coin::TenCents->cents();
-                $fives = $this->mostCoinsWithin($centsAfterTens, Coin::FiveCents);
-
-                if ($fives * Coin::FiveCents->cents() === $centsAfterTens) {
-                    return [
-                        ...array_fill(0, $twentyFives, Coin::TwentyFiveCents),
-                        ...array_fill(0, $tens, Coin::TenCents),
-                        ...array_fill(0, $fives, Coin::FiveCents),
-                    ];
-                }
+            if ($fives * Coin::FiveCents->cents() === $centsAfterTens) {
+                return [
+                    ...array_fill(0, $twentyFives, Coin::TwentyFiveCents),
+                    ...array_fill(0, $tens, Coin::TenCents),
+                    ...array_fill(0, $fives, Coin::FiveCents),
+                ];
             }
         }
 
