@@ -8,8 +8,7 @@ use App\Domain\Exception\ServiceNotValidException;
 
 final readonly class StockQuantities
 {
-    private const string NAME_AND_QUANTITY = '/^(.+)=([0-9]+)$/D';
-    private const int MAXIMUM_QUANTITY = 999;
+    private const string NAME_AND_QUANTITY_UP_TO_999 = '/^(.+)=0*([0-9]{1,3})$/D';
 
     /**
      * @param array<string, int> $units
@@ -54,9 +53,7 @@ final readonly class StockQuantities
      */
     private static function read(string $writtenQuantity): array
     {
-        $isWellWritten = preg_match(self::NAME_AND_QUANTITY, $writtenQuantity, $matches) === 1;
-
-        if (!$isWellWritten || (int) $matches[2] > self::MAXIMUM_QUANTITY) {
+        if (preg_match(self::NAME_AND_QUANTITY_UP_TO_999, $writtenQuantity, $matches) !== 1) {
             throw new ServiceNotValidException();
         }
 

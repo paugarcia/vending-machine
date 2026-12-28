@@ -109,6 +109,7 @@ final class VendingMachineRestockTest extends TestCase
         yield 'a whole quantity written with decimals' => [['WATER=10.0']];
         yield 'a quantity over the maximum' => [['WATER=1000']];
         yield 'a quantity too large for an integer' => [['0.25=99999999999999999999']];
+        yield 'a quantity too large even for a float' => [['WATER=' . str_repeat('9', 400)]];
         yield 'a quantity that is not a number' => [['WATER=x']];
         yield 'a name without a quantity' => [['WATER=']];
         yield 'a quantity without a name' => [['=10']];
