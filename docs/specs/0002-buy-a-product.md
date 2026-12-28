@@ -88,10 +88,10 @@ Unless the example says otherwise, there are units of every product and the coin
 
 ### D7: Start empty
 
-- **Decision:** a new machine works, but has no products and no coins until a technician loads it.
+- **Decision:** a new machine works, but has no products and no coins until a technician restocks it.
 - **Alternatives:** start with 10 units of each product and 10 coins of each value for change; start with 5 units and 20 coins.
 - **Reasons:** it is closest to a real machine, which exists and works before anyone fills it for the first time.
-- **Consequences:** every purchase in a new session answers `PRODUCT SOLD OUT` until the machine can be loaded with `SERVICE`. Until then, a real session can only show `PRODUCT SOLD OUT`, so the acceptance scenarios for the sales, `NOT ENOUGH MONEY` and `NO EXACT CHANGE` arrive with 0003. Meanwhile, they are checked at the console with a machine that is already loaded.
+- **Consequences:** every purchase in a new session answers `PRODUCT SOLD OUT` until the machine can be restocked with `SERVICE`. Until then, a real session can only show `PRODUCT SOLD OUT`, so the acceptance scenarios for the sales, `NOT ENOUGH MONEY` and `NO EXACT CHANGE` arrive with 0003. Meanwhile, they are checked at the console with a machine that is already restocked.
 
 ## Open questions
 
@@ -99,6 +99,6 @@ None.
 
 ## Out of scope
 
-- Loading the products and the coins with `SERVICE`, including the first load. It is another capability, and the next spec, 0003, will define it.
+- Restocking the products and the coins with `SERVICE`, including the first time. It is another capability, and the next spec, 0003, will define it.
 - A limit to the coins the coin stock can hold. It grows with each sale, and we will decide on a limit if it is ever needed.
 - A special behaviour when every product is sold out, such as rejecting coins. Each purchase already answers `PRODUCT SOLD OUT`, and `RETURN-COIN` gives the coins back.
