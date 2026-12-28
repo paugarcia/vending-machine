@@ -55,10 +55,12 @@ final class VendingMachine
     public function sell(Product $product): array
     {
         $productStock = $this->productStock->remove($product);
-        $change = $this->coinStock->changeFor($this->insertedMoney->centsLeftAfterPaying($product->priceInCents()));
+        $remainingCents = $this->insertedMoney->centsLeftAfterPaying($product->priceInCents());
+        $change = $this->coinStock->changeFor($remainingCents);
+        $coinStock = $this->coinStock->remove($change)->add($this->insertedMoney->coins);
 
         $this->productStock = $productStock;
-        $this->coinStock = $this->coinStock->remove($change)->add($this->insertedMoney->coins);
+        $this->coinStock = $coinStock;
         $this->insertedMoney = InsertedMoney::none();
 
         return $change;
