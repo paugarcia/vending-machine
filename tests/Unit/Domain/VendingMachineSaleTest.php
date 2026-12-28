@@ -9,9 +9,7 @@ use App\Domain\Exception\NoExactChangeException;
 use App\Domain\Exception\NotEnoughMoneyException;
 use App\Domain\Exception\ProductSoldOutException;
 use App\Domain\ValueObject\Coin;
-use App\Domain\ValueObject\CoinStock;
 use App\Domain\ValueObject\Product;
-use App\Domain\ValueObject\ProductStock;
 use App\Domain\VendingMachine;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -19,13 +17,16 @@ use PHPUnit\Framework\TestCase;
 
 final class VendingMachineSaleTest extends TestCase
 {
+    private const array FIVE_UNITS_OF_EACH_PRODUCT = ['WATER=5', 'JUICE=5', 'SODA=5'];
+    private const array TEN_COINS_OF_EACH_CHANGE_VALUE = ['0.05=10', '0.10=10', '0.25=10'];
+
     /**
      * @param list<Coin> $price
      */
     #[DataProvider('exactPrices')]
     public function test_it_gives_no_change_when_the_customer_pays_the_exact_price(Product $product, array $price): void
     {
-        $vendingMachine = $this->machineWith(new CoinStock([]), ...$price);
+        $vendingMachine = $this->machineWith([], ...$price);
 
         self::assertSame([], $vendingMachine->sell($product));
         self::assertSame(4, $vendingMachine->productStock->unitsOf($product));
@@ -37,7 +38,7 @@ final class VendingMachineSaleTest extends TestCase
     #[DataProvider('exactPrices')]
     public function test_it_does_not_sell_when_the_last_coin_of_the_price_is_missing(Product $product, array $price): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue(), ...array_slice($price, 0, -1));
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, ...array_slice($price, 0, -1));
 
         $this->expectException(NotEnoughMoneyException::class);
 
@@ -56,14 +57,14 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_gives_the_change_when_the_customer_pays_too_much(): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue(), Coin::One);
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
 
         self::assertSame([Coin::TwentyFiveCents, Coin::TenCents], $vendingMachine->sell(Product::Water));
     }
 
     public function test_it_updates_both_stocks_after_a_sale(): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue(), Coin::One);
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
 
         $vendingMachine->sell(Product::Water);
 
@@ -71,9 +72,18 @@ final class VendingMachineSaleTest extends TestCase
         self::assertSame([10, 9, 9, 1], $this->coinsIn($vendingMachine));
     }
 
+    public function test_it_keeps_the_coins_of_a_sale_when_it_already_has_the_maximum_of_a_restock(): void
+    {
+        $vendingMachine = $this->machineWith(['1=999'], Coin::One);
+
+        $vendingMachine->sell(Product::Juice);
+
+        self::assertSame(1000, $vendingMachine->coinStock->countOf(Coin::One));
+    }
+
     public function test_it_has_no_coins_to_return_after_a_sale(): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue(), Coin::One);
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
         $vendingMachine->sell(Product::Juice);
 
         $this->expectException(NoCoinInsertedException::class);
@@ -93,7 +103,8 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_says_the_product_is_sold_out_before_asking_for_more_money(): void
     {
-        $vendingMachine = VendingMachine::loadedWith(new ProductStock([Product::Water]), self::tenCoinsOfEachChangeValue());
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock(['WATER=1', ...self::TEN_COINS_OF_EACH_CHANGE_VALUE]);
         $vendingMachine->insertCoin(Coin::One);
 
         $this->expectException(ProductSoldOutException::class);
@@ -103,7 +114,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_does_not_sell_when_there_is_no_inserted_money(): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue());
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE);
 
         $this->expectException(NotEnoughMoneyException::class);
 
@@ -112,7 +123,7 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_sells_after_a_rejection_when_the_customer_inserts_the_missing_money(): void
     {
-        $vendingMachine = $this->machineWith(self::tenCoinsOfEachChangeValue(), Coin::One);
+        $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
         $this->assertRejects(NotEnoughMoneyException::class, $vendingMachine, Product::Soda);
 
         $vendingMachine->insertCoin(Coin::TwentyFiveCents);
@@ -123,23 +134,23 @@ final class VendingMachineSaleTest extends TestCase
 
     public function test_it_gives_the_change_with_smaller_coins_when_the_largest_one_does_not_fit(): void
     {
-        $coinStock = new CoinStock([Coin::TwentyFiveCents, Coin::TenCents, Coin::TenCents, Coin::TenCents]);
-        $vendingMachine = $this->machineWith($coinStock, Coin::One, Coin::TwentyFiveCents, Coin::FiveCents);
+        $coins = ['0.25=1', '0.10=3'];
+        $vendingMachine = $this->machineWith($coins, Coin::One, Coin::TwentyFiveCents, Coin::FiveCents);
 
         self::assertSame([Coin::TenCents, Coin::TenCents, Coin::TenCents], $vendingMachine->sell(Product::Juice));
     }
 
     public function test_it_never_gives_a_coin_of_one_as_change(): void
     {
-        $coinStock = new CoinStock([Coin::One, ...array_fill(0, 5, Coin::TwentyFiveCents), Coin::TenCents]);
-        $vendingMachine = $this->machineWith($coinStock, Coin::One, Coin::One);
+        $coins = ['1=1', '0.25=5', '0.10=1'];
+        $vendingMachine = $this->machineWith($coins, Coin::One, Coin::One);
 
         self::assertSame([...array_fill(0, 5, Coin::TwentyFiveCents), Coin::TenCents], $vendingMachine->sell(Product::Water));
     }
 
     public function test_it_uses_the_inserted_coins_for_the_change_of_later_purchases_only(): void
     {
-        $vendingMachine = $this->machineWith(new CoinStock([]), Coin::One, Coin::TwentyFiveCents);
+        $vendingMachine = $this->machineWith([], Coin::One, Coin::TwentyFiveCents);
         $this->assertRejects(NoExactChangeException::class, $vendingMachine, Product::Juice);
         self::assertSame([Coin::One, Coin::TwentyFiveCents], $vendingMachine->returnCoins());
 
@@ -152,11 +163,13 @@ final class VendingMachineSaleTest extends TestCase
 
     /**
      * @param class-string<DomainException> $reason
+     * @param list<string> $quantities
      */
     #[DataProvider('rejectedPurchases')]
-    public function test_it_changes_nothing_when_it_rejects_a_purchase(string $reason, ProductStock $productStock, CoinStock $coinStock, Product $product): void
+    public function test_it_changes_nothing_when_it_rejects_a_purchase(string $reason, array $quantities, Product $product): void
     {
-        $vendingMachine = VendingMachine::loadedWith($productStock, $coinStock);
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock($quantities);
         $vendingMachine->insertCoin(Coin::One);
         $units = $this->unitsIn($vendingMachine);
         $coins = $this->coinsIn($vendingMachine);
@@ -169,14 +182,14 @@ final class VendingMachineSaleTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{class-string<DomainException>, ProductStock, CoinStock, Product}>
+     * @return iterable<string, array{class-string<DomainException>, list<string>, Product}>
      */
     public static function rejectedPurchases(): iterable
     {
-        yield 'the product is sold out' => [ProductSoldOutException::class, new ProductStock([Product::Soda]), self::tenCoinsOfEachChangeValue(), Product::Water];
-        yield 'there is not enough money' => [NotEnoughMoneyException::class, self::fiveUnitsOfEachProduct(), self::tenCoinsOfEachChangeValue(), Product::Soda];
-        yield 'there is no exact change' => [NoExactChangeException::class, self::fiveUnitsOfEachProduct(), new CoinStock([Coin::TwentyFiveCents]), Product::Water];
-        yield 'the coin stock is empty' => [NoExactChangeException::class, self::fiveUnitsOfEachProduct(), new CoinStock([]), Product::Water];
+        yield 'the product is sold out' => [ProductSoldOutException::class, ['WATER=0', 'SODA=1', ...self::TEN_COINS_OF_EACH_CHANGE_VALUE], Product::Water];
+        yield 'there is not enough money' => [NotEnoughMoneyException::class, [...self::FIVE_UNITS_OF_EACH_PRODUCT, ...self::TEN_COINS_OF_EACH_CHANGE_VALUE], Product::Soda];
+        yield 'there is no exact change' => [NoExactChangeException::class, [...self::FIVE_UNITS_OF_EACH_PRODUCT, '0.25=1'], Product::Water];
+        yield 'the coin stock is empty' => [NoExactChangeException::class, self::FIVE_UNITS_OF_EACH_PRODUCT, Product::Water];
     }
 
     /**
@@ -195,9 +208,13 @@ final class VendingMachineSaleTest extends TestCase
         self::fail('The product was sold.');
     }
 
-    private function machineWith(CoinStock $coinStock, Coin ...$insertedCoins): VendingMachine
+    /**
+     * @param list<string> $coins
+     */
+    private function machineWith(array $coins, Coin ...$insertedCoins): VendingMachine
     {
-        $vendingMachine = VendingMachine::loadedWith(self::fiveUnitsOfEachProduct(), $coinStock);
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock([...self::FIVE_UNITS_OF_EACH_PRODUCT, ...$coins]);
         $this->insert($vendingMachine, ...$insertedCoins);
 
         return $vendingMachine;
@@ -208,16 +225,6 @@ final class VendingMachineSaleTest extends TestCase
         foreach ($coins as $coin) {
             $vendingMachine->insertCoin($coin);
         }
-    }
-
-    private static function fiveUnitsOfEachProduct(): ProductStock
-    {
-        return new ProductStock(array_merge(...array_fill(0, 5, Product::cases())));
-    }
-
-    private static function tenCoinsOfEachChangeValue(): CoinStock
-    {
-        return new CoinStock(array_merge(...array_fill(0, 10, [Coin::FiveCents, Coin::TenCents, Coin::TwentyFiveCents])));
     }
 
     /**

@@ -72,24 +72,24 @@ tests/
 
 ## Decisions
 
-### D1: Hexagonal architecture
+### Hexagonal architecture
 
-We keep the business rules apart from the technology, using ports and adapters. This gives us the flexibility to add an API later, or to keep iterating on the product, without rewriting the rules. The price is more files from the start.
+We can add an API or change the storage without touching the business rules, at the price of more files.
 
-### D2: The machine is a single aggregate
+### The machine is a single aggregate
 
-A purchase touches products, coins for change and inserted money at once, and it is all or nothing. That is why they all belong to the machine, which checks every rule before it changes anything.
+A purchase changes products, coins and inserted money at once, and it is all or nothing.
 
-### D3: The full Symfony framework, only in UI and Infrastructure
+### The full Symfony framework, only in UI and Infrastructure
 
-Symfony gives us the console and the container, and lets us add HTTP endpoints later. It is more than a console application needs, so we keep it out of Domain and Application.
+It is more than a console needs, but it gives us the container now and HTTP endpoints later.
 
-### D4: State in memory, behind a port
+### State in memory, behind a port
 
-Memory is enough for this first version, and the port lets us move to a file or a database later. The state is lost when the process ends, so the console has to be an interactive session.
+It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
 
 The adapter keeps the machine itself, not a copy, so the tests of each use case have to check that it saves.
 
-### D5: One command and one handler per use case, without a bus
+### One command and one handler per use case, without a bus
 
-Each action has its own command and handler, so it is explicit and easy to test. Both use plain data, so UI does not depend on Domain. We will add a bus if several use cases need something in common, such as logging or transactions.
+It is explicit and easy to test. We will add a bus if several use cases need something in common, such as logging.
