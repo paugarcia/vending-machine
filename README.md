@@ -31,7 +31,7 @@ coins, pick a product and receive it together with their change.
 ## State
 
 - **Products:** the selector, price and remaining units of each one.
-- **Change:** how many coins of each value are available.
+- **Coin stock:** how many coins of each value the machine owns.
 - **Inserted money:** what the current customer has put in.
 
 ## Examples
