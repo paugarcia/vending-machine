@@ -18,6 +18,11 @@ final readonly class CoinStock
         return $this->counts[$coin->value] ?? 0;
     }
 
+    public function updatedWith(StockQuantities $newQuantities): self
+    {
+        return new self($newQuantities->coins + $this->counts);
+    }
+
     /**
      * @param list<Coin> $coins
      */

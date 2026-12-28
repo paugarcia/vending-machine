@@ -8,6 +8,8 @@ use App\Application\BuyProduct\BuyProductCommand;
 use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinCommand;
 use App\Application\InsertCoin\InsertCoinHandler;
+use App\Application\RestockMachine\RestockMachineCommand;
+use App\Application\RestockMachine\RestockMachineHandler;
 use App\Application\ReturnCoins\ReturnCoinsCommand;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
 use DomainException;
@@ -20,13 +22,14 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
-    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN. Press Ctrl+D to leave.';
+    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
 
     public function __construct(
         private readonly InsertCoinHandler $insertCoin,
         private readonly ReturnCoinsHandler $returnCoins,
         private readonly BuyProductHandler $buyProduct,
+        private readonly RestockMachineHandler $restockMachine,
     ) {
         parent::__construct();
     }
@@ -80,6 +83,8 @@ final class VendingMachineConsoleCommand extends Command
                 $action === 'GET-WATER' => ($this->buyProduct)(new BuyProductCommand('WATER')),
                 $action === 'GET-JUICE' => ($this->buyProduct)(new BuyProductCommand('JUICE')),
                 $action === 'GET-SODA' => ($this->buyProduct)(new BuyProductCommand('SODA')),
+                $action === 'SERVICE' => $this->restockMachine(''),
+                str_starts_with($action, 'SERVICE ') => $this->restockMachine(substr($action, strlen('SERVICE '))),
                 default => ['UNKNOWN ACTION'],
             };
         } catch (DomainException $exception) {
@@ -93,6 +98,17 @@ final class VendingMachineConsoleCommand extends Command
     private function insertCoin(string $coin): array
     {
         ($this->insertCoin)(new InsertCoinCommand($coin));
+
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function restockMachine(string $textAfterService): array
+    {
+        $quantities = preg_split('/ /', $textAfterService, flags: PREG_SPLIT_NO_EMPTY) ?: [];
+        ($this->restockMachine)(new RestockMachineCommand($quantities));
 
         return [];
     }

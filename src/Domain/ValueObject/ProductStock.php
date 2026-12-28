@@ -18,6 +18,11 @@ final readonly class ProductStock
         return $this->units[$product->value] ?? 0;
     }
 
+    public function updatedWith(StockQuantities $newQuantities): self
+    {
+        return new self($newQuantities->units + $this->units);
+    }
+
     public function remove(Product $product): self
     {
         $units = $this->unitsOf($product);

@@ -18,14 +18,14 @@ coins, pick a product and receive it together with their change.
 | `0.05`, `0.10`, `0.25`, `1`     | Inserts a coin of that value                                       |
 | `RETURN-COIN`                   | Gives back all the money inserted so far                           |
 | `GET-<PRODUCT>`                 | Sells the product and returns the change when too much was paid    |
-| `SERVICE`                       | Lets a technician set the stock of products and the coins for change |
+| `SERVICE NAME=QUANTITY`         | Lets a technician set the stock of one or more products and coins, separated by spaces |
 
 ## Responses
 
 - The product that was sold: `WATER`, `JUICE` or `SODA`.
 - The change: coins of `0.05`, `0.10` or `0.25`.
 - The returned coins: the same ones the customer inserted.
-- `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY` or `NO EXACT CHANGE` when the action is not possible.
+- `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY`, `NO EXACT CHANGE`, `RETURN COINS FIRST` or `SERVICE NOT VALID` when the action is not possible.
 - `UNKNOWN ACTION` when the machine does not understand what was written.
 
 ## State
@@ -35,6 +35,14 @@ coins, pick a product and receive it together with their change.
 - **Inserted money:** what the current customer has put in.
 
 ## Examples
+
+Restocking the machine, which starts empty and answers nothing when the restock is correct:
+
+```
+SERVICE WATER=10 JUICE=10 SODA=10 0.05=20 0.10=20 0.25=20
+```
+
+The purchases below need a machine stocked like this one.
 
 Paying the exact price:
 
@@ -73,10 +81,10 @@ make qa        # check the code style, analyse the code and run the tests
 make run       # start a session with the machine
 ```
 
-In a session, write one or more actions separated by commas and press Enter. Press Ctrl+D to leave; the machine then loses its coins.
+In a session, write one or more actions separated by commas and press Enter. Press Ctrl+D to leave; the machine then loses its products and its coins.
 Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
 
-The machine starts empty, and `SERVICE`, which restocks it, is still to come. Until then, every purchase in a session answers `PRODUCT SOLD OUT`, and the purchases in the [examples](#examples) need a machine that is already restocked.
+Every session starts with an empty machine, so every purchase answers `PRODUCT SOLD OUT` until you restock it with `SERVICE`, as in the [examples](#examples). `SERVICE` sets the quantities instead of adding to them, accepts up to 999 of each product and coin, and only works when there is no inserted money.
 
 Run `make help` to list every command. The same checks run in CI on every pull request.
 

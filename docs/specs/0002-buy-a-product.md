@@ -26,14 +26,14 @@ Unless the example says otherwise, there are units of every product and the coin
 
 | #   | Given                                                                 | When                                                  | Then                                                                                                 | Verified by |
 |-----|-----------------------------------------------------------------------|-------------------------------------------------------|------------------------------------------------------------------------------------------------------|-------------|
-| E1  | 1, 0.25 and 0.25 inserted                                             | `GET-SODA`                                            | Gives `SODA` and no change; the inserted money is 0                                                  | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest` |
-| E2  | 1 inserted                                                            | `GET-WATER`                                           | Gives `WATER`, 0.25 and 0.10                                                                         | `VendingMachineSaleTest`, `BuyProductHandlerTest`, `VendingMachineConsoleCommandTest` |
+| E1  | 1, 0.25 and 0.25 inserted                                             | `GET-SODA`                                            | Gives `SODA` and no change; the inserted money is 0                                                  | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest`, `the-customer-buys-a-product.txt` |
+| E2  | 1 inserted                                                            | `GET-WATER`                                           | Gives `WATER`, 0.25 and 0.10                                                                         | `VendingMachineSaleTest`, `BuyProductHandlerTest`, `VendingMachineConsoleCommandTest`, `the-customer-buys-a-product.txt` |
 | E3  | 1 inserted; 5 units of Water                                          | `GET-WATER`                                           | 4 units of Water are left; the coin stock has 10 of 0.05, 9 of 0.10, 9 of 0.25 and 1 of 1            | `VendingMachineSaleTest` |
 | E4  | 1 inserted                                                            | `GET-JUICE`, then `RETURN-COIN`                       | Gives `JUICE`; then answers `NO COIN INSERTED`                                                       | `VendingMachineSaleTest` |
 | E5  | A machine that has just started; 1 inserted                           | `GET-WATER`                                           | Answers `PRODUCT SOLD OUT`; the inserted money is 1                                                  | `VendingMachineSaleTest`, `the-product-is-sold-out.txt` |
-| E6  | 1 inserted                                                            | `GET-SODA`, then insert 0.25 and 0.25, then `GET-SODA` | Answers `NOT ENOUGH MONEY`; then gives `SODA`                                                       | `VendingMachineSaleTest` |
+| E6  | 1 inserted                                                            | `GET-SODA`, then insert 0.25 and 0.25, then `GET-SODA` | Answers `NOT ENOUGH MONEY`; then gives `SODA`                                                       | `VendingMachineSaleTest`, `there-is-not-enough-money.txt` |
 | E7  | No inserted money                                                     | `GET-WATER`                                           | Answers `NOT ENOUGH MONEY`                                                                           | `VendingMachineSaleTest` |
-| E8  | 1 inserted; the coin stock is empty                                   | `GET-WATER`, then `RETURN-COIN`                       | Answers `NO EXACT CHANGE`; then gives back 1                                                         | `VendingMachineSaleTest` |
+| E8  | 1 inserted; the coin stock is empty                                   | `GET-WATER`, then `RETURN-COIN`                       | Answers `NO EXACT CHANGE`; then gives back 1                                                         | `VendingMachineSaleTest`, `there-is-no-exact-change.txt` |
 | E9  | No units of Soda; 1 inserted                                          | `GET-SODA`                                            | Answers `PRODUCT SOLD OUT`, not `NOT ENOUGH MONEY`                                                   | `VendingMachineSaleTest` |
 | E10 | 1, 0.25 and 0.05 inserted; the coin stock has 1 of 0.25 and 3 of 0.10 | `GET-JUICE`                                           | Gives `JUICE`, 0.10, 0.10 and 0.10                                                                   | `VendingMachineSaleTest`, `CoinStockTest` |
 | E11 | 1 and 0.25 inserted; the coin stock is empty                          | `GET-JUICE`                                           | Answers `NO EXACT CHANGE`, although 0.25 is among the inserted coins; the inserted money is 1.25     | `VendingMachineSaleTest` |
@@ -91,7 +91,7 @@ Unless the example says otherwise, there are units of every product and the coin
 - **Decision:** a new machine works, but has no products and no coins until a technician restocks it.
 - **Alternatives:** start with 10 units of each product and 10 coins of each value for change; start with 5 units and 20 coins.
 - **Reasons:** it is closest to a real machine, which exists and works before anyone fills it for the first time.
-- **Consequences:** every purchase in a new session answers `PRODUCT SOLD OUT` until the machine can be restocked with `SERVICE`. Until then, a real session can only show `PRODUCT SOLD OUT`, so the acceptance scenarios for the sales, `NOT ENOUGH MONEY` and `NO EXACT CHANGE` arrive with 0003. Meanwhile, they are checked at the console with a machine that is already restocked.
+- **Consequences:** every purchase in a new session answers `PRODUCT SOLD OUT` until a technician [restocks the machine](0003-restock-the-machine.md) with `SERVICE`.
 
 ## Open questions
 
@@ -99,6 +99,6 @@ None.
 
 ## Out of scope
 
-- Restocking the products and the coins with `SERVICE`, including the first time. It is another capability, and the next spec, 0003, will define it.
+- Restocking the products and the coins with `SERVICE`, including the first time. It is another capability, defined in [spec 0003](0003-restock-the-machine.md).
 - A limit to the coins the coin stock can hold. It grows with each sale, and we will decide on a limit if it is ever needed.
 - A special behaviour when every product is sold out, such as rejecting coins. Each purchase already answers `PRODUCT SOLD OUT`, and `RETURN-COIN` gives the coins back.

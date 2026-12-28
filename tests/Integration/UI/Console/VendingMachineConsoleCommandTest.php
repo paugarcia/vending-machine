@@ -6,6 +6,7 @@ namespace Tests\Integration\UI\Console;
 
 use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinHandler;
+use App\Application\RestockMachine\RestockMachineHandler;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
 use App\Domain\ValueObject\CoinStock;
 use App\Domain\ValueObject\ProductStock;
@@ -62,6 +63,24 @@ final class VendingMachineConsoleCommandTest extends TestCase
         yield 'a product the machine does not sell' => ['1, GET-TEA, RETURN-COIN', "-> UNKNOWN ACTION\n-> 1\n"];
     }
 
+    #[DataProvider('restocks')]
+    public function test_it_answers_a_restock(string $actions, string $answers): void
+    {
+        self::assertSame($answers, $this->answersTo($actions));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function restocks(): iterable
+    {
+        yield 'a correct restock, with several spaces between the quantities' => ['SERVICE  WATER=1   0.25=1 0.10=1, 1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
+        yield 'no quantities' => ['SERVICE', "-> SERVICE NOT VALID\n"];
+        yield 'no quantities, with inserted money' => ['1, SERVICE, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
+        yield 'a quantity that is not valid, with inserted money' => ['1, SERVICE WATER=x', "-> RETURN COINS FIRST\n"];
+        yield 'an action that only starts like SERVICE' => ['SERVICES WATER=1', "-> UNKNOWN ACTION\n"];
+    }
+
     public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
     {
         $console = dirname(__DIR__, 4) . '/bin/console';
@@ -74,7 +93,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
         proc_close($process);
 
         self::assertSame(
-            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN. Press Ctrl+D to leave.\n> -> 0.10\n> ",
+            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.\n> -> 0.10\n> ",
             $answers,
         );
     }
@@ -92,6 +111,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
             new InsertCoinHandler($vendingMachines),
             new ReturnCoinsHandler($vendingMachines),
             new BuyProductHandler($vendingMachines),
+            new RestockMachineHandler($vendingMachines),
         ));
         $console->setInputs(array_values($lines));
         $console->execute([]);
