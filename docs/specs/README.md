@@ -10,6 +10,7 @@ How to write, implement and change them is defined in [docs/rules/specs.md](../r
 | [0001](0001-insert-and-return-coins.md) | Insert and return coins |
 | [0002](0002-buy-a-product.md) | Buy a product |
 | [0003](0003-load-the-machine.md) | Load the machine |
+| [0004](0004-show-the-products.md) | Show the products |
 
 ## Glossary
 
