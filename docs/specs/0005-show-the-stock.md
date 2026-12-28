@@ -4,12 +4,12 @@
 
 ## Context
 
-[`SERVICE`](0003-load-the-machine.md) sets how much there is of each thing, but the technician cannot see what the machine has, neither before loading it nor after. This spec defines `STOCK`, the action that shows it.
+[`SERVICE`](0003-restock-the-machine.md) sets how much there is of each thing, but the technician cannot see what the machine has, neither before restocking it nor after. This spec defines `STOCK`, the action that shows it.
 
 ## Rules
 
 1. `STOCK` is an action of the technician. It answers the title `PRODUCTS:` followed by the product stock, and then the title `COINS:` followed by the coin stock.
-2. Each title, each product and each coin has its own line. The products and the coins are written as `NAME=QUANTITY`, with the same names as in [`SERVICE`](0003-load-the-machine.md#rules). Those with no units or coins are shown with a zero.
+2. Each title, each product and each coin has its own line. The products and the coins are written as `NAME=QUANTITY`, with the same names as in [`SERVICE`](0003-restock-the-machine.md#rules). Those with no units or coins are shown with a zero.
 3. The order is always the same: Water, Juice and Soda, and coins of 0.05, 0.10, 0.25 and 1.
 4. **The stock is never shown while there is inserted money.** `STOCK` answers only `RETURN COINS FIRST` until the coins are returned or spent.
 5. `STOCK` changes nothing.
@@ -30,12 +30,12 @@
 
 - **Decision:** the technician asks for the stock with `STOCK`, whenever they need it.
 - **Alternatives:** show the resulting stock after each `SERVICE`; do both.
-- **Reasons:** `SERVICE` sets the total and does not add to it, so the technician needs to know what is left before loading, not only after.
-- **Consequences:** `SERVICE` still answers nothing, and checking a load takes one more action.
+- **Reasons:** `SERVICE` sets the total and does not add to it, so the technician needs to know what is left before restocking, not only after.
+- **Consequences:** `SERVICE` still answers nothing, and checking a restock takes one more action.
 
 ### D2: Ask for the inserted coins to be returned first
 
-- **Decision:** `STOCK` follows [the same criterion as `SERVICE`](0003-load-the-machine.md#d4-ask-for-the-inserted-coins-to-be-returned-first).
+- **Decision:** `STOCK` follows [the same criterion as `SERVICE`](0003-restock-the-machine.md#d4-ask-for-the-inserted-coins-to-be-returned-first).
 - **Alternatives:** show the stock anyway, because looking changes nothing.
 - **Reasons:** the technician does not work with the money of a customer inside the machine.
 - **Consequences:** a forgotten coin costs the technician one more action.
