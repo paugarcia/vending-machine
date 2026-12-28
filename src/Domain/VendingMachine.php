@@ -23,12 +23,7 @@ final class VendingMachine
 
     public static function empty(): self
     {
-        return self::stockedWith(new ProductStock([]), new CoinStock([]));
-    }
-
-    public static function stockedWith(ProductStock $productStock, CoinStock $coinStock): self
-    {
-        return new self($productStock, $coinStock, InsertedMoney::none());
+        return new self(ProductStock::empty(), CoinStock::empty(), InsertedMoney::none());
     }
 
     /**

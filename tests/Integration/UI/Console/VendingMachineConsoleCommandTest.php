@@ -8,8 +8,6 @@ use App\Application\BuyProduct\BuyProductHandler;
 use App\Application\InsertCoin\InsertCoinHandler;
 use App\Application\RestockMachine\RestockMachineHandler;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
-use App\Domain\ValueObject\CoinStock;
-use App\Domain\ValueObject\ProductStock;
 use App\Domain\VendingMachine;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use App\UI\Console\VendingMachineConsoleCommand;
@@ -42,10 +40,8 @@ final class VendingMachineConsoleCommandTest extends TestCase
     #[DataProvider('purchases')]
     public function test_it_answers_a_purchase_when_the_machine_is_stocked(string $actions, string $answers): void
     {
-        $vendingMachine = VendingMachine::stockedWith(
-            new ProductStock(['WATER' => 1, 'JUICE' => 1, 'SODA' => 1]),
-            new CoinStock(['0.25' => 1, '0.10' => 1]),
-        );
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock(['WATER=1', 'JUICE=1', 'SODA=1', '0.25=1', '0.10=1']);
 
         self::assertSame($answers, $this->answersOf($vendingMachine, $actions));
     }

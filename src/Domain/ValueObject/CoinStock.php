@@ -11,7 +11,12 @@ final readonly class CoinStock
     /**
      * @param array<array-key, int> $counts
      */
-    public function __construct(private array $counts) {}
+    private function __construct(private array $counts) {}
+
+    public static function empty(): self
+    {
+        return new self([]);
+    }
 
     public function countOf(Coin $coin): int
     {

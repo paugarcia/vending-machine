@@ -7,9 +7,7 @@ namespace Tests\Unit\Application\BuyProduct;
 use App\Application\BuyProduct\BuyProductCommand;
 use App\Application\BuyProduct\BuyProductHandler;
 use App\Domain\ValueObject\Coin;
-use App\Domain\ValueObject\CoinStock;
 use App\Domain\ValueObject\Product;
-use App\Domain\ValueObject\ProductStock;
 use App\Domain\VendingMachine;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Application\CopyingVendingMachineRepository;
@@ -34,10 +32,8 @@ final class BuyProductHandlerTest extends TestCase
 
     private function vendingMachinesReadyToSellWater(): CopyingVendingMachineRepository
     {
-        $vendingMachine = VendingMachine::stockedWith(
-            new ProductStock(['WATER' => 1]),
-            new CoinStock(['0.10' => 1, '0.25' => 1]),
-        );
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock(['WATER=1', '0.10=1', '0.25=1']);
         $vendingMachine->insertCoin(Coin::One);
 
         return new CopyingVendingMachineRepository($vendingMachine);

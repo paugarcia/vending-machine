@@ -11,7 +11,12 @@ final readonly class ProductStock
     /**
      * @param array<string, int> $units
      */
-    public function __construct(private array $units) {}
+    private function __construct(private array $units) {}
+
+    public static function empty(): self
+    {
+        return new self([]);
+    }
 
     public function unitsOf(Product $product): int
     {
