@@ -42,6 +42,7 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 | E20 | A machine that has just started                                                | `SERVICE WATER=10.0`                                                       | Answers `SERVICE NOT VALID`                                                                 |             |
 | E21 | A machine that has just started                                                | `SERVICE water=10`                                                         | Answers `SERVICE NOT VALID`                                                                 |             |
 | E22 | A machine that has just started                                                | `SERVICE 1.00=10`                                                          | Answers `SERVICE NOT VALID`                                                                 |             |
+| E23 | 5 units of Water; the coin stock has 10 of 0.25                                | `SERVICE WATER=10 0.25=20 0.50=5`                                          | Answers `SERVICE NOT VALID`; there are still 5 units of Water and 10 coins of 0.25          |             |
 
 ## Decisions
 
