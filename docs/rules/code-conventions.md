@@ -17,6 +17,7 @@ Target the PHP version required by `composer.json`, and prefer its native featur
 - Prefer immutable objects: use `readonly` classes, or enums when the set of values is closed.
 - Make invalid objects impossible to create: validate on construction.
 - Prefer named constructors when they say more than `new`.
+- Give aggregates a private constructor and create them only through named constructors, so that the code says in which state each one starts.
 - Depend on an interface where a real boundary exists, such as storage or input and output, not by default.
 
 ## Naming

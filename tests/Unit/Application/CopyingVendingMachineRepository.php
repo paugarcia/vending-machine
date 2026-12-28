@@ -9,7 +9,7 @@ use App\Domain\VendingMachine;
 
 final class CopyingVendingMachineRepository implements VendingMachineRepository
 {
-    public function __construct(private VendingMachine $vendingMachine = new VendingMachine()) {}
+    public function __construct(private VendingMachine $vendingMachine) {}
 
     public function get(): VendingMachine
     {

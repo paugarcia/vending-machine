@@ -16,7 +16,7 @@ final class InsertCoinHandlerTest extends TestCase
 {
     public function test_it_saves_the_machine_with_the_inserted_coin(): void
     {
-        $vendingMachines = new CopyingVendingMachineRepository();
+        $vendingMachines = new CopyingVendingMachineRepository(VendingMachine::empty());
 
         new InsertCoinHandler($vendingMachines)(new InsertCoinCommand('0.25'));
 
@@ -25,7 +25,7 @@ final class InsertCoinHandlerTest extends TestCase
 
     public function test_it_keeps_the_inserted_money_when_the_coin_is_not_accepted(): void
     {
-        $vendingMachines = new CopyingVendingMachineRepository();
+        $vendingMachines = new CopyingVendingMachineRepository(VendingMachine::empty());
         $insertCoin = new InsertCoinHandler($vendingMachines);
         $insertCoin(new InsertCoinCommand('0.25'));
 
@@ -39,7 +39,7 @@ final class InsertCoinHandlerTest extends TestCase
 
     public function test_it_says_the_coin_is_not_accepted_when_the_machine_already_holds_30(): void
     {
-        $vendingMachine = new VendingMachine();
+        $vendingMachine = VendingMachine::empty();
 
         foreach (array_fill(0, 30, Coin::FiveCents) as $coin) {
             $vendingMachine->insertCoin($coin);

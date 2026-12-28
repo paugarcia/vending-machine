@@ -25,13 +25,13 @@ coins, pick a product and receive it together with their change.
 - The product that was sold: `WATER`, `JUICE` or `SODA`.
 - The change: coins of `0.05`, `0.10` or `0.25`.
 - The returned coins: the same ones the customer inserted.
-- `COIN NOT ACCEPTED`, `TOO MANY COINS` or `NO COIN INSERTED` when the action is not possible.
+- `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY` or `NO EXACT CHANGE` when the action is not possible.
 - `UNKNOWN ACTION` when the machine does not understand what was written.
 
 ## State
 
 - **Products:** the selector, price and remaining units of each one.
-- **Change:** how many coins of each value are available.
+- **Coin stock:** how many coins of each value the machine owns.
 - **Inserted money:** what the current customer has put in.
 
 ## Examples
@@ -76,7 +76,7 @@ make run       # start a session with the machine
 In a session, write one or more actions separated by commas and press Enter. Press Ctrl+D to leave; the machine then loses its coins.
 Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
 
-For now the machine only accepts and returns coins. Buying and `SERVICE` are still to come.
+The machine starts empty, and `SERVICE`, which loads it, is still to come. Until then, every purchase in a session answers `PRODUCT SOLD OUT`, and the purchases in the [examples](#examples) need a machine that is already loaded.
 
 Run `make help` to list every command. The same checks run in CI on every pull request.
 

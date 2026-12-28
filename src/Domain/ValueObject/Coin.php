@@ -17,4 +17,14 @@ enum Coin: string
     {
         return self::tryFrom($value) ?? throw new CoinNotAcceptedException();
     }
+
+    public function cents(): int
+    {
+        return match ($this) {
+            self::FiveCents => 5,
+            self::TenCents => 10,
+            self::TwentyFiveCents => 25,
+            self::One => 100,
+        };
+    }
 }

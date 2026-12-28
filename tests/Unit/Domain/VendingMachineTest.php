@@ -38,7 +38,7 @@ final class VendingMachineTest extends TestCase
 
     public function test_it_has_no_coins_to_return_when_nothing_was_inserted(): void
     {
-        $vendingMachine = new VendingMachine();
+        $vendingMachine = VendingMachine::empty();
 
         $this->expectException(NoCoinInsertedException::class);
 
@@ -88,7 +88,7 @@ final class VendingMachineTest extends TestCase
 
     private function vendingMachineWith(Coin ...$coins): VendingMachine
     {
-        $vendingMachine = new VendingMachine();
+        $vendingMachine = VendingMachine::empty();
 
         foreach ($coins as $coin) {
             $vendingMachine->insertCoin($coin);

@@ -1,6 +1,6 @@
 # 0002: Buy a product
 
-- **Status:** `Accepted`
+- **Status:** `Implemented`
 
 ## Context
 
@@ -26,21 +26,21 @@ Unless the example says otherwise, there are units of every product and the coin
 
 | #   | Given                                                                 | When                                                  | Then                                                                                                 | Verified by |
 |-----|-----------------------------------------------------------------------|-------------------------------------------------------|------------------------------------------------------------------------------------------------------|-------------|
-| E1  | 1, 0.25 and 0.25 inserted                                             | `GET-SODA`                                            | Gives `SODA` and no change; the inserted money is 0                                                  |             |
-| E2  | 1 inserted                                                            | `GET-WATER`                                           | Gives `WATER`, 0.25 and 0.10                                                                         |             |
-| E3  | 1 inserted; 5 units of Water                                          | `GET-WATER`                                           | 4 units of Water are left; the coin stock has 10 of 0.05, 9 of 0.10, 9 of 0.25 and 1 of 1            |             |
-| E4  | 1 inserted                                                            | `GET-JUICE`, then `RETURN-COIN`                       | Gives `JUICE`; then answers `NO COIN INSERTED`                                                       |             |
-| E5  | A machine that has just started; 1 inserted                           | `GET-WATER`                                           | Answers `PRODUCT SOLD OUT`; the inserted money is 1                                                  |             |
-| E6  | 1 inserted                                                            | `GET-SODA`, then insert 0.25 and 0.25, then `GET-SODA` | Answers `NOT ENOUGH MONEY`; then gives `SODA`                                                       |             |
-| E7  | No inserted money                                                     | `GET-WATER`                                           | Answers `NOT ENOUGH MONEY`                                                                           |             |
-| E8  | 1 inserted; the coin stock is empty                                   | `GET-WATER`, then `RETURN-COIN`                       | Answers `NO EXACT CHANGE`; then gives back 1                                                         |             |
-| E9  | No units of Soda; 1 inserted                                          | `GET-SODA`                                            | Answers `PRODUCT SOLD OUT`, not `NOT ENOUGH MONEY`                                                   |             |
-| E10 | 1, 0.25 and 0.05 inserted; the coin stock has 1 of 0.25 and 3 of 0.10 | `GET-JUICE`                                           | Gives `JUICE`, 0.10, 0.10 and 0.10                                                                   |             |
-| E11 | 1 and 0.25 inserted; the coin stock is empty                          | `GET-JUICE`                                           | Answers `NO EXACT CHANGE`, although 0.25 is among the inserted coins; the inserted money is 1.25     |             |
-| E12 | 1 and 0.25 inserted; the coin stock is empty                          | `RETURN-COIN`, then insert four coins of 0.25 and `GET-JUICE`, then insert 1 and 0.25 and `GET-JUICE` | Gives back 1 and 0.25; then gives `JUICE`; then gives `JUICE` and 0.25 | |
-| E13 | 1 and 1 inserted; the coin stock has 1 of 1, 5 of 0.25 and 1 of 0.10  | `GET-WATER`                                           | Gives `WATER`, five coins of 0.25 and 0.10, and not the coin of 1                                    |             |
-| E14 | 0.25, 0.25, 0.10 and 0.05 inserted; the coin stock is empty           | `GET-WATER`                                           | Gives `WATER` and no change: the exact price needs no coins in stock                                 |             |
-| E15 | 1 inserted; 5 units of Soda                                           | `GET-SODA`                                            | Answers `NOT ENOUGH MONEY`; 5 units of Soda are left, the coin stock still has 10 coins each of 0.05, 0.10 and 0.25, and the inserted money is 1 |             |
+| E1  | 1, 0.25 and 0.25 inserted                                             | `GET-SODA`                                            | Gives `SODA` and no change; the inserted money is 0                                                  | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest` |
+| E2  | 1 inserted                                                            | `GET-WATER`                                           | Gives `WATER`, 0.25 and 0.10                                                                         | `VendingMachineSaleTest`, `BuyProductHandlerTest`, `VendingMachineConsoleCommandTest` |
+| E3  | 1 inserted; 5 units of Water                                          | `GET-WATER`                                           | 4 units of Water are left; the coin stock has 10 of 0.05, 9 of 0.10, 9 of 0.25 and 1 of 1            | `VendingMachineSaleTest` |
+| E4  | 1 inserted                                                            | `GET-JUICE`, then `RETURN-COIN`                       | Gives `JUICE`; then answers `NO COIN INSERTED`                                                       | `VendingMachineSaleTest` |
+| E5  | A machine that has just started; 1 inserted                           | `GET-WATER`                                           | Answers `PRODUCT SOLD OUT`; the inserted money is 1                                                  | `VendingMachineSaleTest`, `the-product-is-sold-out.txt` |
+| E6  | 1 inserted                                                            | `GET-SODA`, then insert 0.25 and 0.25, then `GET-SODA` | Answers `NOT ENOUGH MONEY`; then gives `SODA`                                                       | `VendingMachineSaleTest` |
+| E7  | No inserted money                                                     | `GET-WATER`                                           | Answers `NOT ENOUGH MONEY`                                                                           | `VendingMachineSaleTest` |
+| E8  | 1 inserted; the coin stock is empty                                   | `GET-WATER`, then `RETURN-COIN`                       | Answers `NO EXACT CHANGE`; then gives back 1                                                         | `VendingMachineSaleTest` |
+| E9  | No units of Soda; 1 inserted                                          | `GET-SODA`                                            | Answers `PRODUCT SOLD OUT`, not `NOT ENOUGH MONEY`                                                   | `VendingMachineSaleTest` |
+| E10 | 1, 0.25 and 0.05 inserted; the coin stock has 1 of 0.25 and 3 of 0.10 | `GET-JUICE`                                           | Gives `JUICE`, 0.10, 0.10 and 0.10                                                                   | `VendingMachineSaleTest`, `CoinStockTest` |
+| E11 | 1 and 0.25 inserted; the coin stock is empty                          | `GET-JUICE`                                           | Answers `NO EXACT CHANGE`, although 0.25 is among the inserted coins; the inserted money is 1.25     | `VendingMachineSaleTest` |
+| E12 | 1 and 0.25 inserted; the coin stock is empty                          | `RETURN-COIN`, then insert four coins of 0.25 and `GET-JUICE`, then insert 1 and 0.25 and `GET-JUICE` | Gives back 1 and 0.25; then gives `JUICE`; then gives `JUICE` and 0.25 | `VendingMachineSaleTest` |
+| E13 | 1 and 1 inserted; the coin stock has 1 of 1, 5 of 0.25 and 1 of 0.10  | `GET-WATER`                                           | Gives `WATER`, five coins of 0.25 and 0.10, and not the coin of 1                                    | `VendingMachineSaleTest` |
+| E14 | 0.25, 0.25, 0.10 and 0.05 inserted; the coin stock is empty           | `GET-WATER`                                           | Gives `WATER` and no change: the exact price needs no coins in stock                                 | `VendingMachineSaleTest` |
+| E15 | 1 inserted; 5 units of Soda                                           | `GET-SODA`                                            | Answers `NOT ENOUGH MONEY`; 5 units of Soda are left, the coin stock still has 10 coins each of 0.05, 0.10 and 0.25, and the inserted money is 1 | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest` |
 
 ## Decisions
 

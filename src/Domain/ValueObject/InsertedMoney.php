@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\ValueObject;
 
+use App\Domain\Exception\NotEnoughMoneyException;
 use App\Domain\Exception\TooManyCoinsException;
 
 final readonly class InsertedMoney
@@ -32,5 +33,16 @@ final readonly class InsertedMoney
     public function isEmpty(): bool
     {
         return $this->coins === [];
+    }
+
+    public function centsLeftAfterPaying(int $priceInCents): int
+    {
+        $cents = array_sum(array_map(static fn(Coin $coin): int => $coin->cents(), $this->coins));
+
+        if ($cents < $priceInCents) {
+            throw new NotEnoughMoneyException();
+        }
+
+        return $cents - $priceInCents;
     }
 }
