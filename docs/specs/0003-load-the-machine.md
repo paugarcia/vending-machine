@@ -8,12 +8,12 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 
 ## Rules
 
-1. `SERVICE` is followed by one or more quantities separated by spaces, each written as `NAME=QUANTITY`. The name is a product (`WATER`, `JUICE` or `SODA`) or the value of an accepted coin (`0.05`, `0.10`, `0.25` or `1`). The quantity is a whole number, zero or more.
+1. `SERVICE` is followed by one or more quantities separated by spaces, each written as `NAME=QUANTITY`. The name is a product (`WATER`, `JUICE` or `SODA`) or the value of an accepted coin (`0.05`, `0.10`, `0.25` or `1`). The name is written exactly as listed here, so `water` and `1.00` are not valid. The quantity is written only with one or more digits from 0 to 9, without signs or decimals.
 2. `SERVICE` sets the product stock and the coin stock to the given quantities. It does not add them to what was there.
 3. A product or a coin that is not mentioned keeps the stock it had.
 4. **The machine is never loaded while there is inserted money.** `SERVICE` answers `RETURN COINS FIRST` and changes nothing until the coins are returned or spent.
 5. When `SERVICE` loads the machine, it answers nothing.
-6. `SERVICE` is not valid when it has no quantities, names something else, repeats a name, or has a quantity that is not a whole number of zero or more. The machine then answers `SERVICE NOT VALID` and changes nothing: it loads none of the quantities, not even the correct ones.
+6. `SERVICE` is not valid when it has no quantities, repeats a name, or has a name or a quantity that is not written as rule 1 says. The machine then answers `SERVICE NOT VALID` and changes nothing: it loads none of the quantities, not even the correct ones.
 7. `SERVICE` checks the inserted money before the quantities, so with both problems it answers only `RETURN COINS FIRST`.
 
 ## Examples
@@ -38,6 +38,10 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 | E16 | A machine that has just started                                                | `SERVICE WATER=5 WATER=10`                                                 | Answers `SERVICE NOT VALID`; there are no units of Water                                    |             |
 | E17 | 1 inserted                                                                     | `SERVICE`                                                                  | Answers `RETURN COINS FIRST`, not `SERVICE NOT VALID`; the inserted money is 1              |             |
 | E18 | A machine that has just started; 1 inserted                                    | `SERVICE WATER=10`, then `RETURN-COIN`, then `SERVICE WATER=10`            | Answers `RETURN COINS FIRST`; then gives back 1; then answers nothing, and there are 10 units of Water |             |
+| E19 | A machine that has just started                                                | `SERVICE WATER=+10`                                                        | Answers `SERVICE NOT VALID`                                                                 |             |
+| E20 | A machine that has just started                                                | `SERVICE WATER=10.0`                                                       | Answers `SERVICE NOT VALID`                                                                 |             |
+| E21 | A machine that has just started                                                | `SERVICE water=10`                                                         | Answers `SERVICE NOT VALID`                                                                 |             |
+| E22 | A machine that has just started                                                | `SERVICE 1.00=10`                                                          | Answers `SERVICE NOT VALID`                                                                 |             |
 
 ## Decisions
 
