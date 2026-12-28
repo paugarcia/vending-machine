@@ -8,7 +8,7 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 
 ## Rules
 
-1. `SERVICE` is followed by one or more quantities separated by spaces, each written as `NAME=QUANTITY`. The name is a product (`WATER`, `JUICE` or `SODA`) or the value of an accepted coin (`0.05`, `0.10`, `0.25` or `1`). The name is written exactly as listed here, so `water` and `1.00` are not valid. The quantity is written only with one or more digits from 0 to 9, without signs or decimals.
+1. `SERVICE` is followed by one or more quantities separated by spaces, each written as `NAME=QUANTITY`. The name is a product (`WATER`, `JUICE` or `SODA`) or the value of an accepted coin (`0.05`, `0.10`, `0.25` or `1`). The name is written exactly as listed here, so `water` and `1.00` are not valid. The quantity is written only with one or more digits from 0 to 9, without signs or decimals, and is at most 999.
 2. `SERVICE` sets the product stock and the coin stock to the given quantities. It does not add them to what was there.
 3. A product or a coin that is not mentioned keeps the stock it had.
 4. **The machine is never restocked while there is inserted money.** `SERVICE` answers `RETURN COINS FIRST` and changes nothing until the coins are returned or spent.
@@ -43,6 +43,8 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 | E21 | A machine that has just started                                                | `SERVICE water=10`                                                         | Answers `SERVICE NOT VALID`                                                                 |             |
 | E22 | A machine that has just started                                                | `SERVICE 1.00=10`                                                          | Answers `SERVICE NOT VALID`                                                                 |             |
 | E23 | 5 units of Water; the coin stock has 10 of 0.25                                | `SERVICE WATER=10 0.25=20 0.50=5`                                          | Answers `SERVICE NOT VALID`; there are still 5 units of Water and 10 coins of 0.25          |             |
+| E24 | A machine that has just started                                                | `SERVICE WATER=999 0.25=999`                                               | No answer; there are 999 units of Water, and the coin stock has 999 of 0.25                 |             |
+| E25 | 5 units of Water                                                               | `SERVICE WATER=1000`                                                       | Answers `SERVICE NOT VALID`; there are still 5 units of Water                               |             |
 
 ## Decisions
 
@@ -95,6 +97,13 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 - **Reasons:** the technician never has to guess what was set, and knows that the action exists but its data is wrong.
 - **Consequences:** the answer does not say which quantity is wrong.
 
+### D8: Accept quantities up to 999
+
+- **Decision:** each quantity of a restock is at most 999, and a larger one is not valid.
+- **Alternatives:** no maximum.
+- **Reasons:** no real machine holds an unlimited quantity, and a number that is too large is most likely a mistake when writing it.
+- **Consequences:** the maximum applies only to what the technician writes. The coins of the sales still join the coin stock when it already has 999 of a value.
+
 ## Open questions
 
 None.
@@ -103,5 +112,5 @@ None.
 
 - Showing the resulting stock after `SERVICE`. It would help the technician, and we leave it for a later iteration.
 - Who can use `SERVICE`. Anyone who can write actions can restock the machine.
-- A limit to the units and the coins that fit in the machine, as in [spec 0002](0002-buy-a-product.md#out-of-scope).
+- A limit to the coins that the coin stock can hold after the sales, as in [spec 0002](0002-buy-a-product.md#out-of-scope).
 - Changing the prices or the products that the machine sells.
