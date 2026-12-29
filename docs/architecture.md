@@ -30,7 +30,7 @@ All our classes are in `src/`, split into four layers:
 | Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
 | Application    | One use case per action: it loads the machine, calls it and saves it if it changes | Domain                                           |
 | Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
-| UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony Console and other libraries |
+| UI             | The adapters that call Application: the console                      | Application, Symfony Console and other libraries |
 
 - UI and Infrastructure never depend on each other. `bin/console` connects them.
 - UI only knows Application. Commands, queries and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
