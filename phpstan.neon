@@ -5,12 +5,9 @@ parameters:
     level: max
     paths:
         - bin/console
-        - config
         - src
         - tests
         - .php-cs-fixer.dist.php
-    excludePaths:
-        - config/reference.php (?)
     tmpDir: .phpstan.cache
 
 services:

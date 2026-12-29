@@ -29,10 +29,10 @@ All our classes are in `src/`, split into four layers:
 |----------------|----------------------------------------------------------------------|--------------------------------------------------|
 | Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
 | Application    | One use case per action: it loads the machine, calls it and saves it | Domain                                           |
-| Infrastructure | The adapters the application uses, such as the storage               | Domain, Symfony and other libraries              |
-| UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony and other libraries         |
+| Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
+| UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony Console and other libraries |
 
-- UI and Infrastructure never depend on each other. The Symfony container connects them.
+- UI and Infrastructure never depend on each other. `bin/console` connects them.
 - UI only knows Application. Commands and results carry plain data, never domain objects. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
 - The [architecture tests](../tests/Architecture/LayersTest.php) check these dependencies. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
@@ -43,8 +43,7 @@ All our classes are in `src/`, split into four layers:
 
 ```
 bin/
-  console             the entry point, which starts the kernel
-config/               Symfony configuration, which connects each port with its adapter
+  console             the entry point, which creates the objects and connects each port with its adapter
 src/
   Domain/
     VendingMachine    the aggregate, directly in the root
@@ -55,7 +54,6 @@ src/
     InsertCoin/       one folder per action, with its command and its handler
   Infrastructure/
     Persistence/      storage adapters
-    Symfony/          the kernel
   UI/
     Console/          Symfony console commands
 tests/
@@ -80,9 +78,11 @@ We can add an API or change the storage without touching the business rules, at 
 
 A purchase changes products, coins and inserted money at once, and it is all or nothing.
 
-### The full Symfony framework, only in UI and Infrastructure
+### Only the Symfony console, not the full framework
 
-It is more than a console needs, but it gives us the container now and HTTP endpoints later.
+We started with the full framework, thinking of HTTP endpoints that nobody has asked for. It was a mistake: the console is the only way to use the machine, and `symfony/console` is enough for it.
+
+`bin/console` creates the objects by hand, at the price of adding each new handler there.
 
 ### State in memory, behind a port
 

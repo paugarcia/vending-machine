@@ -79,7 +79,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
     public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
     {
         $console = dirname(__DIR__, 4) . '/bin/console';
-        $process = proc_open(['php', $console, 'vending-machine', '--env=test'], [['pty'], ['pipe', 'w']], $pipes);
+        $process = proc_open(['php', $console, 'vending-machine'], [['pty'], ['pipe', 'w']], $pipes);
         self::assertIsResource($process);
         $endOfInput = "\x04";
 
