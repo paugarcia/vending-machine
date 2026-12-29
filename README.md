@@ -19,7 +19,7 @@ coins, pick a product and receive it together with their change.
 | `PRODUCTS`                      | Shows the price of each product and whether it is sold out         |
 | `RETURN-COIN`                   | Gives back all the money inserted so far                           |
 | `GET-<PRODUCT>`                 | Sells the product and returns the change when too much was paid    |
-| `SERVICE NAME=QUANTITY`         | Lets a technician set the stock of one or more products and coins, separated by spaces |
+| `SERVICE NAME=QUANTITY`         | Lets a technician set the stock of one or more products and coins, separated by spaces or commas |
 
 ## Responses
 
