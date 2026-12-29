@@ -1,6 +1,6 @@
 # 0004: Show the products
 
-- **Status:** `Accepted`
+- **Status:** `Implemented`
 
 ## Context
 
@@ -17,11 +17,11 @@ The customer cannot see what the machine sells or what it costs: they only find 
 
 | #  | Given                                                   | When                               | Then                                                                                       | Verified by |
 |----|---------------------------------------------------------|------------------------------------|--------------------------------------------------------------------------------------------|-------------|
-| E1 | There are units of every product                        | `PRODUCTS`                         | Answers three lines: `WATER 0.65`, `JUICE 1.00` and `SODA 1.50`                            |             |
-| E2 | There are units of Water and Juice, but none of Soda    | `PRODUCTS`                         | Answers three lines: `WATER 0.65`, `JUICE 1.00` and `SODA 1.50 (SOLD OUT)`                   |             |
-| E3 | A machine that has just started                         | `PRODUCTS`                         | Answers three lines: `WATER 0.65 (SOLD OUT)`, `JUICE 1.00 (SOLD OUT)` and `SODA 1.50 (SOLD OUT)` |             |
-| E4 | 1 and 0.25 inserted; there are units of every product   | `PRODUCTS`, then `RETURN-COIN`     | Answers the same as E1; then gives back 1 and 0.25                                         |             |
-| E5 | 1 inserted; 1 unit of Juice                             | `GET-JUICE`, then `PRODUCTS`       | Gives `JUICE`; then the line of Juice is `JUICE 1.00 (SOLD OUT)`                             |             |
+| E1 | There are units of every product                        | `PRODUCTS`                         | Answers three lines: `WATER 0.65`, `JUICE 1.00` and `SODA 1.50`                            | `ShowProductsHandlerTest`, `the-customer-looks-at-the-products.txt` |
+| E2 | There are units of Water and Juice, but none of Soda    | `PRODUCTS`                         | Answers three lines: `WATER 0.65`, `JUICE 1.00` and `SODA 1.50 (SOLD OUT)`                   | `ShowProductsHandlerTest`, `VendingMachineConsoleCommandTest` |
+| E3 | A machine that has just started                         | `PRODUCTS`                         | Answers three lines: `WATER 0.65 (SOLD OUT)`, `JUICE 1.00 (SOLD OUT)` and `SODA 1.50 (SOLD OUT)` | `ShowProductsHandlerTest`, `the-customer-looks-at-the-products.txt` |
+| E4 | 1 and 0.25 inserted; there are units of every product   | `PRODUCTS`, then `RETURN-COIN`     | Answers the same as E1; then gives back 1 and 0.25                                         | `VendingMachineConsoleCommandTest` |
+| E5 | 1 inserted; 1 unit of Juice                             | `GET-JUICE`, then `PRODUCTS`       | Gives `JUICE`; then the line of Juice is `JUICE 1.00 (SOLD OUT)`                             | `ShowProductsHandlerTest`, `the-customer-looks-at-the-products.txt` |
 
 ## Decisions
 
