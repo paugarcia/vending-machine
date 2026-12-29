@@ -20,6 +20,11 @@ Target the PHP version required by `composer.json`, and prefer its native featur
 - Give aggregates a private constructor and create them only through named constructors, so that the code says in which state each one starts.
 - Depend on an interface where a real boundary exists, such as storage or input and output, not by default.
 
+## Use cases and folders
+
+- Before writing a use case, decide whether it changes the machine or only looks at it: its [folder, its name and whether it saves](../architecture.md#folders) depend on that.
+- Do not create empty folders. Agree a new one with the user first, and add it to [the architecture page](../architecture.md#folders).
+
 ## Naming
 
 - Name things after the concept they represent in the domain, and use the same word everywhere.

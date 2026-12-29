@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Application\ReturnCoins;
+namespace Tests\Unit\Application\Command\ReturnCoins;
 
-use App\Application\ReturnCoins\ReturnCoinsCommand;
-use App\Application\ReturnCoins\ReturnCoinsHandler;
+use App\Application\Command\ReturnCoins\ReturnCoinsCommand;
+use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
 use App\Domain\Exception\NoCoinInsertedException;
 use App\Domain\ValueObject\Coin;
 use App\Domain\VendingMachine;

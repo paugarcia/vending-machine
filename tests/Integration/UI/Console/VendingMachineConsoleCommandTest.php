@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration\UI\Console;
 
-use App\Application\BuyProduct\BuyProductHandler;
-use App\Application\InsertCoin\InsertCoinHandler;
-use App\Application\RestockMachine\RestockMachineHandler;
-use App\Application\ReturnCoins\ReturnCoinsHandler;
-use App\Application\ShowProducts\ShowProductsHandler;
+use App\Application\Command\BuyProduct\BuyProductHandler;
+use App\Application\Command\InsertCoin\InsertCoinHandler;
+use App\Application\Command\RestockMachine\RestockMachineHandler;
+use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
+use App\Application\Query\ShowProducts\ShowProductsHandler;
 use App\Domain\VendingMachine;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use App\UI\Console\VendingMachineConsoleCommand;

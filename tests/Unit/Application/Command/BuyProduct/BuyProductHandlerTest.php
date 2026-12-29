@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Application\BuyProduct;
+namespace Tests\Unit\Application\Command\BuyProduct;
 
-use App\Application\BuyProduct\BuyProductCommand;
-use App\Application\BuyProduct\BuyProductHandler;
+use App\Application\Command\BuyProduct\BuyProductCommand;
+use App\Application\Command\BuyProduct\BuyProductHandler;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\Product;
 use App\Domain\VendingMachine;

@@ -30,14 +30,14 @@ All our classes are in `src/`, split into four layers:
 | Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
 | Application    | One use case per action: it loads the machine, calls it and saves it if it changes | Domain                                           |
 | Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
-| UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony Console and other libraries |
+| UI             | The adapters that call Application: the console                      | Application, Symfony Console and other libraries |
 
 - UI and Infrastructure never depend on each other. `bin/console` connects them.
 - UI only knows Application. Commands, queries and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
-- The [architecture tests](../tests/Architecture/LayersTest.php) check these dependencies. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
+- The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
 > [!IMPORTANT]
-> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only loads the machine, calls it and saves it: if a handler has to check a price, the stock or the coins, that logic belongs in the machine.
+> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only coordinates: it loads the machine, asks it to act or to show something, and saves it if it changed. If a handler has to check a price, the stock or the coins, that logic belongs in the machine.
 
 ## Folders
 
@@ -51,7 +51,10 @@ src/
     Repository/       storage ports
     Exception/        business exceptions
   Application/
-    InsertCoin/       one folder per action, with its command or query, its handler and its response if it returns structured data
+    Command/          use cases that change the machine
+      InsertCoin/     one folder per action, with its command, its handler and its response if it returns structured data
+    Query/            use cases that only look at the machine
+      ShowProducts/   the same, with a query instead of a command
   Infrastructure/
     Persistence/      storage adapters
   UI/
@@ -64,9 +67,8 @@ tests/
 ```
 
 - `VendingMachine` is in the root of Domain because a single class does not need its own folder. Everything else goes in the folder for its role.
-- Application has one folder per action, so you can see what the machine does just by looking at them.
-- Do not create empty folders. If you need a new one, agree it with the user first and add it here.
-- Before writing a use case, decide whether it changes the machine or only looks at it. If it changes it, its input ends in `Command`, and the handler saves the machine. If it only looks at it, its input ends in `Query`, and the handler never saves it.
+- Application has one folder per action, inside `Command` or `Query`, so you can see what the machine does, and which actions change it, just by looking at them.
+- A use case that changes the machine is in `Command/`: its input ends in `Command`, and its handler saves the machine. One that only looks at it is in `Query/`: its input ends in `Query`, and its handler never saves it.
 - Symfony console commands end in `ConsoleCommand`, so we do not confuse them with the use case commands.
 
 ## Decisions
@@ -89,8 +91,12 @@ We started with the full framework, thinking of HTTP endpoints that nobody has a
 
 It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
 
-The adapter keeps the machine itself, not a copy, so the tests of each use case that changes the machine have to check that it saves.
+The adapter keeps the machine itself, not a copy, so a handler that forgets to save would go unnoticed in a session. The unit tests use a repository that copies it to detect that.
 
 ### One command or query and one handler per use case, without a bus
 
-It is explicit and easy to test. We will add a bus if several use cases need something in common, such as logging.
+It is explicit and easy to test.
+
+### Commands and queries in separate folders
+
+You can see which actions change the machine without opening them, at the price of one more level of folders.

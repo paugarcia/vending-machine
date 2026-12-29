@@ -15,3 +15,7 @@ services:
         class: Tests\Architecture\LayersTest
         tags:
             - phpat.test
+    -
+        class: Tests\Architecture\UseCasesTest
+        tags:
+            - phpat.test

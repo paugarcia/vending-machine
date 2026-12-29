@@ -2,19 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\Application\InsertCoin;
+namespace App\Application\Command\ReturnCoins;
 
 use App\Domain\Repository\VendingMachineRepository;
 use App\Domain\ValueObject\Coin;
 
-final readonly class InsertCoinHandler
+final readonly class ReturnCoinsHandler
 {
     public function __construct(private VendingMachineRepository $vendingMachines) {}
 
-    public function __invoke(InsertCoinCommand $command): void
+    /**
+     * @return list<string>
+     */
+    public function __invoke(ReturnCoinsCommand $command): array
     {
         $vendingMachine = $this->vendingMachines->get();
-        $vendingMachine->insertCoin(Coin::fromValue($command->coin));
+        $coins = $vendingMachine->returnCoins();
         $this->vendingMachines->save($vendingMachine);
+
+        return array_map(static fn(Coin $coin): string => $coin->value, $coins);
     }
 }

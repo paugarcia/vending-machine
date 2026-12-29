@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\UI\Console;
 
-use App\Application\BuyProduct\BuyProductCommand;
-use App\Application\BuyProduct\BuyProductHandler;
-use App\Application\InsertCoin\InsertCoinCommand;
-use App\Application\InsertCoin\InsertCoinHandler;
-use App\Application\RestockMachine\RestockMachineCommand;
-use App\Application\RestockMachine\RestockMachineHandler;
-use App\Application\ReturnCoins\ReturnCoinsCommand;
-use App\Application\ReturnCoins\ReturnCoinsHandler;
-use App\Application\ShowProducts\ProductResponse;
-use App\Application\ShowProducts\ShowProductsHandler;
-use App\Application\ShowProducts\ShowProductsQuery;
+use App\Application\Command\BuyProduct\BuyProductCommand;
+use App\Application\Command\BuyProduct\BuyProductHandler;
+use App\Application\Command\InsertCoin\InsertCoinCommand;
+use App\Application\Command\InsertCoin\InsertCoinHandler;
+use App\Application\Command\RestockMachine\RestockMachineCommand;
+use App\Application\Command\RestockMachine\RestockMachineHandler;
+use App\Application\Command\ReturnCoins\ReturnCoinsCommand;
+use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
+use App\Application\Query\ShowProducts\ProductResponse;
+use App\Application\Query\ShowProducts\ShowProductsHandler;
+use App\Application\Query\ShowProducts\ShowProductsQuery;
 use DomainException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
