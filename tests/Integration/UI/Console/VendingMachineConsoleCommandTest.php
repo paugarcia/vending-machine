@@ -57,7 +57,10 @@ final class VendingMachineConsoleCommandTest extends TestCase
         yield 'more than the price of a water' => ['1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
         yield 'not enough money' => ['1, GET-SODA, RETURN-COIN', "-> NOT ENOUGH MONEY\n-> 1\n"];
         yield 'no exact change' => ['1, 0.05, GET-JUICE, RETURN-COIN', "-> NO EXACT CHANGE\n-> 1, 0.05\n"];
-        yield 'a product the machine does not sell' => ['1, GET-TEA, RETURN-COIN', "-> UNKNOWN ACTION\n-> 1\n"];
+        yield 'a product the machine does not sell' => ['1, GET-TEA, RETURN-COIN', "-> PRODUCT NOT FOUND\n-> 1\n"];
+        yield 'a product written in lowercase' => ['GET-water', "-> PRODUCT NOT FOUND\n"];
+        yield 'no product name' => ['GET-', "-> PRODUCT NOT FOUND\n"];
+        yield 'no hyphen and no product name' => ['GET', "-> UNKNOWN ACTION\n"];
     }
 
     #[DataProvider('restocks')]

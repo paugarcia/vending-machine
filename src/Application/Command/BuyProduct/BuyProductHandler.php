@@ -14,7 +14,7 @@ final readonly class BuyProductHandler
 
     public function __invoke(BuyProductCommand $command): BuyProductResponse
     {
-        $product = Product::from($command->product);
+        $product = Product::fromValue($command->product);
         $vendingMachine = $this->vendingMachines->get();
         $change = $vendingMachine->sell($product);
         $this->vendingMachines->save($vendingMachine);
