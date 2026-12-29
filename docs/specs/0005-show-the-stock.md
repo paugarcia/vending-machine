@@ -53,5 +53,5 @@ None.
 
 ## Out of scope
 
-- Who can use `STOCK`. The machine does not know who writes the actions, so a customer could also use it, as happens with `SERVICE`. We thought about it and left it out on purpose: only the technician would have these actions in a real machine, behind the door, while the console offers them all together. If there is time, a later spec will solve it for both at once, for example by asking for a password. Nothing is decided yet.
+- Who can use `STOCK`. The console does not know who writes the actions, so a customer could also use it, as happens with `SERVICE`. Access control for the technician is outside the scope of this project: in a real machine, these actions would be restricted by physical access to the inside of the machine.
 - The prices, which the technician cannot change. The customer sees them with [`PRODUCTS`](0004-show-the-products.md).
