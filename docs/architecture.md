@@ -33,7 +33,7 @@ All our classes are in `src/`, split into four layers:
 | UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony Console and other libraries |
 
 - UI and Infrastructure never depend on each other. `bin/console` connects them.
-- UI only knows Application. Commands and results carry plain data, never domain objects. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
+- UI only knows Application. Commands and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
 - The [architecture tests](../tests/Architecture/LayersTest.php) check these dependencies. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
 > [!IMPORTANT]
@@ -51,7 +51,7 @@ src/
     Repository/       storage ports
     Exception/        business exceptions
   Application/
-    InsertCoin/       one folder per action, with its command and its handler
+    InsertCoin/       one folder per action, with its command, its handler and its response if it returns structured data
   Infrastructure/
     Persistence/      storage adapters
   UI/

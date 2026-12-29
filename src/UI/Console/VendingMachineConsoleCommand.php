@@ -12,6 +12,7 @@ use App\Application\RestockMachine\RestockMachineCommand;
 use App\Application\RestockMachine\RestockMachineHandler;
 use App\Application\ReturnCoins\ReturnCoinsCommand;
 use App\Application\ReturnCoins\ReturnCoinsHandler;
+use App\Application\ShowProducts\ProductResponse;
 use App\Application\ShowProducts\ShowProductsCommand;
 use App\Application\ShowProducts\ShowProductsHandler;
 use DomainException;
@@ -126,8 +127,8 @@ final class VendingMachineConsoleCommand extends Command
     private function showProducts(): array
     {
         return array_map(
-            static fn(array $product): string => sprintf('%s %.2F', $product['name'], $product['priceInCents'] / 100)
-                . ($product['isSoldOut'] ? ' (SOLD OUT)' : ''),
+            static fn(ProductResponse $product): string => sprintf('%s %.2F', $product->name, $product->priceInCents / 100)
+                . ($product->isSoldOut ? ' (SOLD OUT)' : ''),
             ($this->showProducts)(new ShowProductsCommand()),
         );
     }

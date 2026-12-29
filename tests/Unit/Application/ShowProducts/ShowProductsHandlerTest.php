@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Application\ShowProducts;
 
+use App\Application\ShowProducts\ProductResponse;
 use App\Application\ShowProducts\ShowProductsCommand;
 use App\Application\ShowProducts\ShowProductsHandler;
 use App\Domain\ValueObject\Coin;
@@ -25,11 +26,11 @@ final class ShowProductsHandlerTest extends TestCase
         $vendingMachine = VendingMachine::empty();
         $vendingMachine->restock($quantities);
 
-        self::assertSame([
-            ['name' => 'WATER', 'priceInCents' => 65, 'isSoldOut' => $soldOut[0]],
-            ['name' => 'JUICE', 'priceInCents' => 100, 'isSoldOut' => $soldOut[1]],
-            ['name' => 'SODA', 'priceInCents' => 150, 'isSoldOut' => $soldOut[2]],
-        ], $this->productsOf($vendingMachine));
+        $products = $this->productsOf($vendingMachine);
+
+        self::assertSame(['WATER', 'JUICE', 'SODA'], array_column($products, 'name'));
+        self::assertSame([65, 100, 150], array_column($products, 'priceInCents'));
+        self::assertSame($soldOut, array_column($products, 'isSoldOut'));
     }
 
     /**
@@ -59,7 +60,7 @@ final class ShowProductsHandlerTest extends TestCase
     }
 
     /**
-     * @return list<array{name: string, priceInCents: int, isSoldOut: bool}>
+     * @return list<ProductResponse>
      */
     private function productsOf(VendingMachine $vendingMachine): array
     {
