@@ -37,7 +37,7 @@ All our classes are in `src/`, split into four layers:
 - The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
 > [!IMPORTANT]
-> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only loads the machine, calls it and saves it: if a handler has to check a price, the stock or the coins, that logic belongs in the machine.
+> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only coordinates: it loads the machine, asks it to act or to show something, and saves it if it changed. If a handler has to check a price, the stock or the coins, that logic belongs in the machine.
 
 ## Folders
 
