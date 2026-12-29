@@ -68,9 +68,34 @@ final class VendingMachineConsoleCommand extends Command
      */
     private function actionsIn(string $line): array
     {
-        $actions = array_map(trim(...), explode(',', $line));
+        $actions = [];
 
-        return array_values(array_filter($actions, static fn(string $action): bool => $action !== ''));
+        foreach (array_map(trim(...), explode(',', $line)) as $action) {
+            if ($action === '') {
+                continue;
+            }
+
+            $previousAction = array_last($actions) ?? '';
+
+            if ($this->isRestock($previousAction) && $this->isMoreQuantities($action)) {
+                array_pop($actions);
+                $action = "{$previousAction} {$action}";
+            }
+
+            $actions[] = $action;
+        }
+
+        return $actions;
+    }
+
+    private function isRestock(string $action): bool
+    {
+        return $action === 'SERVICE' || str_starts_with($action, 'SERVICE ');
+    }
+
+    private function isMoreQuantities(string $action): bool
+    {
+        return str_contains($action, '=') && !$this->isRestock($action);
     }
 
     /**

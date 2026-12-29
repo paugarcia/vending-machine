@@ -75,6 +75,11 @@ final class VendingMachineConsoleCommandTest extends TestCase
     public static function restocks(): iterable
     {
         yield 'a correct restock, with several spaces between the quantities' => ['SERVICE  WATER=1   0.25=1 0.10=1, 1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
+        yield 'commas between the quantities' => ['SERVICE WATER=1, 0.25=1 0.10=1, 1, GET-WATER', "-> WATER, 0.25, 0.10\n"];
+        yield 'a comma before the first quantity' => ['SERVICE, JUICE=1, 1, GET-JUICE', "-> JUICE\n"];
+        yield 'a quantity that is not valid after a comma' => ['SERVICE JUICE=1, WATER=x, 1, GET-JUICE', "-> SERVICE NOT VALID\n-> PRODUCT SOLD OUT\n"];
+        yield 'another restock after a comma' => ['SERVICE JUICE=0, SERVICE JUICE=1, 1, GET-JUICE', "-> JUICE\n"];
+        yield 'a quantity after a comma without a restock before' => ['1, WATER=1, RETURN-COIN', "-> UNKNOWN ACTION\n-> 1\n"];
         yield 'no quantities' => ['SERVICE', "-> SERVICE NOT VALID\n"];
         yield 'no quantities, with inserted money' => ['1, SERVICE, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
         yield 'an action that only starts like SERVICE' => ['SERVICES WATER=1', "-> UNKNOWN ACTION\n"];
