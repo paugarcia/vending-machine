@@ -95,7 +95,7 @@ The adapter keeps the machine itself, not a copy, so a handler that forgets to s
 
 ### One command or query and one handler per use case, without a bus
 
-It is explicit and easy to test. We will add a bus if several use cases need something in common, such as logging.
+It is explicit and easy to test.
 
 ### Commands and queries in separate folders
 
