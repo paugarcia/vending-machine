@@ -6,6 +6,7 @@ namespace Tests\Unit\Application\Command\BuyProduct;
 
 use App\Application\Command\BuyProduct\BuyProductCommand;
 use App\Application\Command\BuyProduct\BuyProductHandler;
+use App\Domain\Exception\ProductNotFoundException;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\Product;
 use App\Domain\VendingMachine;
@@ -31,6 +32,18 @@ final class BuyProductHandlerTest extends TestCase
         new BuyProductHandler($vendingMachines)(new BuyProductCommand('WATER'));
 
         self::assertSame(0, $vendingMachines->get()->productStock->unitsOf(Product::Water));
+    }
+
+    public function test_it_keeps_the_inserted_money_when_the_product_is_not_found(): void
+    {
+        $vendingMachines = $this->vendingMachinesReadyToSellWater();
+
+        try {
+            new BuyProductHandler($vendingMachines)(new BuyProductCommand('TEA'));
+            self::fail('The product was sold.');
+        } catch (ProductNotFoundException) {
+            self::assertSame([Coin::One], $vendingMachines->get()->returnCoins());
+        }
     }
 
     private function vendingMachinesReadyToSellWater(): CopyingVendingMachineRepository

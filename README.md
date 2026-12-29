@@ -27,7 +27,7 @@ coins, pick a product and receive it together with their change.
 - The products: one line for each, such as `WATER 0.65` or `SODA 1.50 (SOLD OUT)`.
 - The change: coins of `0.05`, `0.10` or `0.25`.
 - The returned coins: the same ones the customer inserted.
-- `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY`, `NO EXACT CHANGE`, `RETURN COINS FIRST` or `SERVICE NOT VALID` when the action is not possible.
+- `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT NOT FOUND`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY`, `NO EXACT CHANGE`, `RETURN COINS FIRST` or `SERVICE NOT VALID` when the action is not possible.
 - `UNKNOWN ACTION` when the machine does not understand what was written.
 
 ## State

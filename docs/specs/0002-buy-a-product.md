@@ -19,6 +19,7 @@ The customer can already [insert coins and get them back](0001-insert-and-return
 6. The change is made only of coins of 0.05, 0.10 and 0.25 that were in the coin stock before the purchase. The coins inserted for a purchase are never used for its own change.
 7. Of all the combinations that give the exact change, the machine gives the one with the fewest coins, from the largest to the smallest.
 8. After a sale, the product and the change leave the stock, all the inserted coins, including those of 1, join the coin stock, and the inserted money is zero.
+9. `GET-` followed by anything other than the name of a product, written exactly as in rule 1, answers `PRODUCT NOT FOUND` and changes nothing.
 
 ## Examples
 
@@ -41,6 +42,8 @@ Unless the example says otherwise, there are units of every product and the coin
 | E13 | 1 and 1 inserted; the coin stock has 1 of 1, 5 of 0.25 and 1 of 0.10  | `GET-WATER`                                           | Gives `WATER`, five coins of 0.25 and 0.10, and not the coin of 1                                    | `VendingMachineSaleTest` |
 | E14 | 0.25, 0.25, 0.10 and 0.05 inserted; the coin stock is empty           | `GET-WATER`                                           | Gives `WATER` and no change: the exact price needs no coins in stock                                 | `VendingMachineSaleTest` |
 | E15 | 1 inserted; 5 units of Soda                                           | `GET-SODA`                                            | Answers `NOT ENOUGH MONEY`; 5 units of Soda are left, the coin stock still has 10 coins each of 0.05, 0.10 and 0.25, and the inserted money is 1 | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest` |
+| E16 | 1 inserted                                                            | `GET-TEA`, then `RETURN-COIN`                         | Answers `PRODUCT NOT FOUND`; then gives back 1                                                       | `BuyProductHandlerTest`, `VendingMachineConsoleCommandTest`, `the-product-does-not-exist.txt` |
+| E17 | 1 inserted; there are units of Water                                  | `GET-water`                                           | Answers `PRODUCT NOT FOUND`                                                                          | `ProductTest` |
 
 ## Decisions
 
@@ -92,6 +95,13 @@ Unless the example says otherwise, there are units of every product and the coin
 - **Alternatives:** start with 10 units of each product and 10 coins of each value for change; start with 5 units and 20 coins.
 - **Reasons:** it is closest to a real machine, which exists and works before anyone fills it for the first time.
 - **Consequences:** every purchase in a new session answers `PRODUCT SOLD OUT` until a technician [restocks the machine](0003-restock-the-machine.md) with `SERVICE`.
+
+### D8: Say that the product does not exist
+
+- **Decision:** asking for a product that the machine does not sell answers `PRODUCT NOT FOUND`.
+- **Alternatives:** answer `UNKNOWN ACTION`, as with any other text that the machine does not understand.
+- **Reasons:** the customer knows that the action exists and that the mistake is in the product.
+- **Consequences:** the machine has one more answer.
 
 ## Open questions
 
