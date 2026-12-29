@@ -3,16 +3,23 @@
 
 declare(strict_types=1);
 
-use App\Infrastructure\Symfony\Kernel;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
-use Symfony\Component\Console\Input\ArgvInput;
+use App\Application\BuyProduct\BuyProductHandler;
+use App\Application\InsertCoin\InsertCoinHandler;
+use App\Application\RestockMachine\RestockMachineHandler;
+use App\Application\ReturnCoins\ReturnCoinsHandler;
+use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
+use App\UI\Console\VendingMachineConsoleCommand;
+use Symfony\Component\Console\Application;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$input = new ArgvInput();
-$defaultEnvironment = getenv('APP_ENV') ?: 'dev';
-$requestedEnvironment = $input->getParameterOption(['--env', '-e'], $defaultEnvironment, true);
-$environment = is_string($requestedEnvironment) ? $requestedEnvironment : $defaultEnvironment;
-$debug = $environment !== 'prod' && !$input->hasParameterOption('--no-debug', true);
+$vendingMachines = new InMemoryVendingMachineRepository();
 
-new Application(new Kernel($environment, $debug))->run($input);
+$application = new Application('Vending machine');
+$application->addCommand(new VendingMachineConsoleCommand(
+    new InsertCoinHandler($vendingMachines),
+    new ReturnCoinsHandler($vendingMachines),
+    new BuyProductHandler($vendingMachines),
+    new RestockMachineHandler($vendingMachines),
+));
+$application->run();

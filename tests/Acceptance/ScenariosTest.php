@@ -17,7 +17,7 @@ final class ScenariosTest extends TestCase
         $expectedAnswers = array_values(array_filter($scenario, static fn(string $line): bool => str_starts_with($line, '->')));
         $console = escapeshellarg(dirname(__DIR__, 2) . '/bin/console');
 
-        exec("grep -v '^->' " . escapeshellarg($file) . " | APP_ENV=test php {$console} vending-machine", $answers, $exitCode);
+        exec("grep -v '^->' " . escapeshellarg($file) . " | php {$console} vending-machine", $answers, $exitCode);
 
         self::assertSame(0, $exitCode);
         self::assertSame($expectedAnswers, $answers);

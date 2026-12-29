@@ -4,7 +4,6 @@
 # Generated and runtime files
 /build/
 /var/
-/config/reference.php
 
 # Tooling caches
 /.php-cs-fixer.cache
