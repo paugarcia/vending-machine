@@ -43,7 +43,7 @@ Unless the example says otherwise, there are units of every product and the coin
 | E14 | 0.25, 0.25, 0.10 and 0.05 inserted; the coin stock is empty           | `GET-WATER`                                           | Gives `WATER` and no change: the exact price needs no coins in stock                                 | `VendingMachineSaleTest` |
 | E15 | 1 inserted; 5 units of Soda                                           | `GET-SODA`                                            | Answers `NOT ENOUGH MONEY`; 5 units of Soda are left, the coin stock still has 10 coins each of 0.05, 0.10 and 0.25, and the inserted money is 1 | `VendingMachineSaleTest`, `VendingMachineConsoleCommandTest` |
 | E16 | 1 inserted                                                            | `GET-TEA`, then `RETURN-COIN`                         | Answers `PRODUCT NOT FOUND`; then gives back 1                                                       | `BuyProductHandlerTest`, `VendingMachineConsoleCommandTest`, `the-product-does-not-exist.txt` |
-| E17 | 1 inserted; there are units of Water                                  | `GET-water`                                           | Answers `PRODUCT NOT FOUND`                                                                          | `ProductTest` |
+| E17 | 1 inserted; there are units of Water                                  | `GET-water`                                           | Answers `PRODUCT NOT FOUND`                                                                          | `ProductTest`, `VendingMachineConsoleCommandTest` |
 
 ## Decisions
 
