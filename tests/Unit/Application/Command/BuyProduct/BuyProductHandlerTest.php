@@ -14,11 +14,14 @@ use Tests\Unit\Application\CopyingVendingMachineRepository;
 
 final class BuyProductHandlerTest extends TestCase
 {
-    public function test_it_gives_the_product_followed_by_the_change(): void
+    public function test_it_gives_the_product_and_the_change(): void
     {
         $buyProduct = new BuyProductHandler($this->vendingMachinesReadyToSellWater());
 
-        self::assertSame(['WATER', '0.25', '0.10'], $buyProduct(new BuyProductCommand('WATER')));
+        $purchase = $buyProduct(new BuyProductCommand('WATER'));
+
+        self::assertSame('WATER', $purchase->product);
+        self::assertSame(['0.25', '0.10'], $purchase->change);
     }
 
     public function test_it_saves_the_machine_without_the_sold_product(): void
