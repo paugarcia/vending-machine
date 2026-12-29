@@ -55,6 +55,29 @@ final class VendingMachineSaleTest extends TestCase
         yield 'soda at 1.50' => [Product::Soda, [Coin::One, Coin::TwentyFiveCents, Coin::TenCents, Coin::TenCents, Coin::FiveCents]];
     }
 
+    #[DataProvider('products')]
+    public function test_it_sells_a_product_when_it_is_paid_with_only_the_smallest_coins(Product $product): void
+    {
+        $coins = Coin::cases();
+        usort($coins, static fn(Coin $one, Coin $other): int => $one->cents() <=> $other->cents());
+        $smallestCoin = $coins[0];
+        $vendingMachine = VendingMachine::empty();
+        $vendingMachine->restock(["{$product->value}=1"]);
+        $this->insert($vendingMachine, ...array_fill(0, intdiv($product->priceInCents(), $smallestCoin->cents()), $smallestCoin));
+
+        self::assertSame([], $vendingMachine->sell($product));
+    }
+
+    /**
+     * @return iterable<string, array{Product}>
+     */
+    public static function products(): iterable
+    {
+        foreach (Product::cases() as $product) {
+            yield $product->value => [$product];
+        }
+    }
+
     public function test_it_gives_the_change_when_the_customer_pays_too_much(): void
     {
         $vendingMachine = $this->machineWith(self::TEN_COINS_OF_EACH_CHANGE_VALUE, Coin::One);
