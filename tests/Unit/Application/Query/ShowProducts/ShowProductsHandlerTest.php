@@ -17,14 +17,14 @@ use Tests\Unit\Application\CopyingVendingMachineRepository;
 final class ShowProductsHandlerTest extends TestCase
 {
     /**
-     * @param list<string> $quantities
+     * @param array<string, int> $units
      * @param array{bool, bool, bool} $soldOut
      */
     #[DataProvider('stocks')]
-    public function test_it_shows_the_price_of_each_product_and_whether_it_is_sold_out(array $quantities, array $soldOut): void
+    public function test_it_shows_the_price_of_each_product_and_whether_it_is_sold_out(array $units, array $soldOut): void
     {
         $vendingMachine = VendingMachine::empty();
-        $vendingMachine->restock($quantities);
+        $vendingMachine->restock($units, []);
 
         $products = $this->productsOf($vendingMachine);
 
@@ -34,12 +34,12 @@ final class ShowProductsHandlerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<string>, array{bool, bool, bool}}>
+     * @return iterable<string, array{array<string, int>, array{bool, bool, bool}}>
      */
     public static function stocks(): iterable
     {
-        yield 'units of every product' => [['WATER=1', 'JUICE=5', 'SODA=999'], [false, false, false]];
-        yield 'no units of soda' => [['SODA=0', 'JUICE=5', 'WATER=5'], [false, false, true]];
+        yield 'units of every product' => [['WATER' => 1, 'JUICE' => 5, 'SODA' => 999], [false, false, false]];
+        yield 'no units of soda' => [['SODA' => 0, 'JUICE' => 5, 'WATER' => 5], [false, false, true]];
     }
 
     public function test_it_shows_every_product_as_sold_out_when_the_machine_has_just_started(): void
@@ -52,7 +52,7 @@ final class ShowProductsHandlerTest extends TestCase
     public function test_it_shows_a_product_as_sold_out_when_its_last_unit_is_sold(): void
     {
         $vendingMachine = VendingMachine::empty();
-        $vendingMachine->restock(['WATER=1', 'JUICE=1', 'SODA=1']);
+        $vendingMachine->restock(['WATER' => 1, 'JUICE' => 1, 'SODA' => 1], []);
         $vendingMachine->insertCoin(Coin::One);
         $vendingMachine->sell(Product::Juice);
 

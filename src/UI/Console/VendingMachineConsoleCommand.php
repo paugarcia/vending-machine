@@ -27,6 +27,8 @@ final class VendingMachineConsoleCommand extends Command
 {
     private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
+    private const string NAME_AND_QUANTITY = '/^([^=]+)=0*([0-9]+)$/D';
+    private const string RESTOCK_NOT_VALID = 'SERVICE NOT VALID';
 
     public function __construct(
         private readonly InsertCoinHandler $insertCoin,
@@ -163,9 +165,41 @@ final class VendingMachineConsoleCommand extends Command
      */
     private function restockMachine(string $textAfterService): array
     {
-        $quantities = preg_split('/ /', $textAfterService, flags: PREG_SPLIT_NO_EMPTY) ?: [];
-        ($this->restockMachine)(new RestockMachineCommand($quantities));
+        $quantities = $this->quantitiesIn($textAfterService);
+
+        if ($quantities === null) {
+            return [self::RESTOCK_NOT_VALID];
+        }
+
+        $coins = array_filter($quantities, is_numeric(...), ARRAY_FILTER_USE_KEY);
+        $units = array_diff_key($quantities, $coins);
+        ($this->restockMachine)(new RestockMachineCommand($units, $coins));
 
         return [];
+    }
+
+    /**
+     * @return array<array-key, int>|null
+     */
+    private function quantitiesIn(string $text): ?array
+    {
+        $quantities = [];
+
+        foreach (preg_split('/ /', $text, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $writtenQuantity) {
+            if (preg_match(self::NAME_AND_QUANTITY, $writtenQuantity, $matches) !== 1) {
+                return null;
+            }
+
+            [, $name, $digits] = $matches;
+            $quantity = filter_var($digits, FILTER_VALIDATE_INT);
+
+            if ($quantity === false || isset($quantities[$name])) {
+                return null;
+            }
+
+            $quantities[$name] = $quantity;
+        }
+
+        return $quantities;
     }
 }

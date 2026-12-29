@@ -42,7 +42,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
     public function test_it_answers_a_purchase_when_the_machine_is_stocked(string $actions, string $answers): void
     {
         $vendingMachine = VendingMachine::empty();
-        $vendingMachine->restock(['WATER=1', 'JUICE=1', 'SODA=1', '0.25=1', '0.10=1']);
+        $vendingMachine->restock(['WATER' => 1, 'JUICE' => 1, 'SODA' => 1], ['0.25' => 1, '0.10' => 1]);
 
         self::assertSame($answers, $this->answersOf($vendingMachine, $actions));
     }
@@ -82,7 +82,41 @@ final class VendingMachineConsoleCommandTest extends TestCase
         yield 'a quantity after a comma without a restock before' => ['1, WATER=1, RETURN-COIN', "-> UNKNOWN ACTION\n-> 1\n"];
         yield 'no quantities' => ['SERVICE', "-> SERVICE NOT VALID\n"];
         yield 'no quantities, with inserted money' => ['1, SERVICE, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
+        yield 'a badly written quantity, with inserted money' => ['1, SERVICE WATER=x, RETURN-COIN', "-> SERVICE NOT VALID\n-> 1\n"];
+        yield 'two equals signs, with inserted money' => ['1, SERVICE WATER=5=5, RETURN-COIN', "-> SERVICE NOT VALID\n-> 1\n"];
+        yield 'an unknown product, with inserted money' => ['1, SERVICE TEA=5, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
+        yield 'coins of one' => ['SERVICE JUICE=1 1=5, 1, GET-JUICE', "-> JUICE\n"];
+        yield 'a quantity with zeros in front' => ['SERVICE JUICE=0001, 1, GET-JUICE', "-> JUICE\n"];
         yield 'an action that only starts like SERVICE' => ['SERVICES WATER=1', "-> UNKNOWN ACTION\n"];
+    }
+
+    #[DataProvider('badlyWrittenQuantities')]
+    public function test_it_sets_no_quantity_when_one_is_badly_written(string $quantity): void
+    {
+        self::assertSame(
+            "-> SERVICE NOT VALID\n-> PRODUCT SOLD OUT\n",
+            $this->answersTo("SERVICE JUICE=1 0.25=1 {$quantity}", '1, GET-JUICE'),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function badlyWrittenQuantities(): iterable
+    {
+        yield 'a repeated product' => ['JUICE=2'];
+        yield 'a repeated coin' => ['0.25=1'];
+        yield 'a repeated coin of one' => ['1=5 1=5'];
+        yield 'a negative quantity' => ['WATER=-1'];
+        yield 'a quantity with a plus sign' => ['WATER=+10'];
+        yield 'a quantity with decimals' => ['WATER=2.5'];
+        yield 'a whole quantity written with decimals' => ['WATER=10.0'];
+        yield 'a quantity too large for an integer' => ['WATER=99999999999999999999'];
+        yield 'a quantity too large even for a float' => ['WATER=' . str_repeat('9', 400)];
+        yield 'a quantity that is not a number' => ['WATER=x'];
+        yield 'a name without a quantity' => ['WATER='];
+        yield 'a quantity without a name' => ['=10'];
+        yield 'no equals sign' => ['WATER'];
     }
 
     public function test_it_shows_each_product_in_its_own_line(): void

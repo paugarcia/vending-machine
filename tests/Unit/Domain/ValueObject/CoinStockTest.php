@@ -86,6 +86,6 @@ final class CoinStockTest extends TestCase
 
     private static function stockOf(int $fives = 0, int $tens = 0, int $twentyFives = 0): CoinStock
     {
-        return CoinStock::empty()->updatedWith(StockQuantities::fromWritten(["0.05={$fives}", "0.10={$tens}", "0.25={$twentyFives}"]));
+        return CoinStock::empty()->updatedWith(StockQuantities::of([], ['0.05' => $fives, '0.10' => $tens, '0.25' => $twentyFives]));
     }
 }
