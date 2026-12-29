@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Application\ShowProducts;
+namespace Tests\Unit\Application\Query\ShowProducts;
 
-use App\Application\ShowProducts\ProductResponse;
-use App\Application\ShowProducts\ShowProductsHandler;
-use App\Application\ShowProducts\ShowProductsQuery;
+use App\Application\Query\ShowProducts\ProductResponse;
+use App\Application\Query\ShowProducts\ShowProductsHandler;
+use App\Application\Query\ShowProducts\ShowProductsQuery;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\Product;
 use App\Domain\VendingMachine;

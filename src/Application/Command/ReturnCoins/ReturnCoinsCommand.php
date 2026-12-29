@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace App\Application\ReturnCoins;
+namespace App\Application\Command\ReturnCoins;
 
 final readonly class ReturnCoinsCommand {}

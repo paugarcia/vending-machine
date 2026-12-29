@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\BuyProduct;
+namespace App\Application\Command\BuyProduct;
 
 use App\Domain\Repository\VendingMachineRepository;
 use App\Domain\ValueObject\Coin;

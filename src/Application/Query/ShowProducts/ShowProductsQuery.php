@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace App\Application\ShowProducts;
+namespace App\Application\Query\ShowProducts;
 
 final readonly class ShowProductsQuery {}
