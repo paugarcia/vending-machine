@@ -15,7 +15,7 @@ Test each behaviour at the lowest level that can prove it.
 
 - Most tests are unit tests. They cover every rule, limit and failure.
 - Unit tests never touch the file system, the network, the clock or randomness.
-- When a structural rule can be checked automatically, add an architecture test instead of relying on review.
+- When a structural rule can be checked automatically, add an architecture test instead of relying on review. Register each new class of architecture tests in `phpstan.neon`, or its rules are ignored.
 - Keep integration tests few and focused on one adapter, including how it fails.
 
 ## Acceptance scenarios
@@ -32,6 +32,7 @@ Test each behaviour at the lowest level that can prove it.
 - Check one behaviour per test, with its setup, action and assertion easy to tell apart.
 - Use a data provider when the same rule applies to several values, and name each case.
 - Assert on results and visible state, not on how the code reaches them.
+- In the unit test of a use case that changes the machine, check that it saves it. [The storage in memory](../architecture.md#state-in-memory-behind-a-port) would hide the mistake.
 - In a unit test, check the class of an exception and not its message. What the customer reads is checked in the acceptance scenarios, with the exact text.
 
 ## Test doubles

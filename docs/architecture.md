@@ -34,7 +34,7 @@ All our classes are in `src/`, split into four layers:
 
 - UI and Infrastructure never depend on each other. `bin/console` connects them.
 - UI only knows Application. Commands, queries and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
-- The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. A new test class has to be added to `phpstan.neon`, or its rules are ignored. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
+- The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
 
 > [!IMPORTANT]
 > **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only loads the machine, calls it and saves it: if a handler has to check a price, the stock or the coins, that logic belongs in the machine.
@@ -68,8 +68,7 @@ tests/
 
 - `VendingMachine` is in the root of Domain because a single class does not need its own folder. Everything else goes in the folder for its role.
 - Application has one folder per action, inside `Command` or `Query`, so you can see what the machine does, and which actions change it, just by looking at them.
-- Do not create empty folders. If you need a new one, agree it with the user first and add it here.
-- Before writing a use case, decide whether it changes the machine or only looks at it. If it changes it, it goes in `Command/`, its input ends in `Command`, and the handler saves the machine. If it only looks at it, it goes in `Query/`, its input ends in `Query`, and the handler never saves it.
+- A use case that changes the machine is in `Command/`: its input ends in `Command`, and its handler saves the machine. One that only looks at it is in `Query/`: its input ends in `Query`, and its handler never saves it.
 - Symfony console commands end in `ConsoleCommand`, so we do not confuse them with the use case commands.
 
 ## Decisions
@@ -92,7 +91,7 @@ We started with the full framework, thinking of HTTP endpoints that nobody has a
 
 It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
 
-The adapter keeps the machine itself, not a copy, so the tests of each use case that changes the machine have to check that it saves.
+The adapter keeps the machine itself, not a copy, so a handler that forgets to save would go unnoticed in a session. The unit tests use a repository that copies it to detect that.
 
 ### One command or query and one handler per use case, without a bus
 
