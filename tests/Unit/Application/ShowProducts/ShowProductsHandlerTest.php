@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Application\ShowProducts;
 
 use App\Application\ShowProducts\ProductResponse;
-use App\Application\ShowProducts\ShowProductsCommand;
 use App\Application\ShowProducts\ShowProductsHandler;
+use App\Application\ShowProducts\ShowProductsQuery;
 use App\Domain\ValueObject\Coin;
 use App\Domain\ValueObject\Product;
 use App\Domain\VendingMachine;
@@ -64,6 +64,6 @@ final class ShowProductsHandlerTest extends TestCase
      */
     private function productsOf(VendingMachine $vendingMachine): array
     {
-        return new ShowProductsHandler(new CopyingVendingMachineRepository($vendingMachine))(new ShowProductsCommand());
+        return new ShowProductsHandler(new CopyingVendingMachineRepository($vendingMachine))(new ShowProductsQuery());
     }
 }

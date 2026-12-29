@@ -14,7 +14,7 @@ final readonly class ShowProductsHandler
     /**
      * @return list<ProductResponse>
      */
-    public function __invoke(ShowProductsCommand $command): array
+    public function __invoke(ShowProductsQuery $query): array
     {
         $productStock = $this->vendingMachines->get()->productStock;
 
