@@ -94,6 +94,7 @@ make run       # start a session with the machine
 
 In a session, write one or more actions separated by commas and press Enter. Press Ctrl+D to leave; the machine then loses its products and its coins.
 Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
+Use a point for the decimals, never a comma. The comma separates actions, so `1,00` inserts a coin of 1 and then answers `COIN NOT ACCEPTED` to the `00`. `RETURN-COIN` gives the coin back.
 
 Every session starts with an empty machine, so every purchase answers `PRODUCT SOLD OUT` until you restock it with `SERVICE`, as in the [examples](#examples). `SERVICE` sets the quantities instead of adding to them, accepts up to 999 of each product and coin, and only works when there is no inserted money.
 

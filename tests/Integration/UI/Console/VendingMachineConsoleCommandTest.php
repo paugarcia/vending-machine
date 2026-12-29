@@ -33,6 +33,11 @@ final class VendingMachineConsoleCommandTest extends TestCase
         self::assertSame("-> 0.10\n", $this->answersTo('', '  0.10 ,, RETURN-COIN  '));
     }
 
+    public function test_it_reads_two_actions_when_a_coin_is_written_with_a_decimal_comma(): void
+    {
+        self::assertSame("-> COIN NOT ACCEPTED\n-> 1\n", $this->answersTo('1,00', 'RETURN-COIN'));
+    }
+
     public function test_it_goes_on_with_the_next_action_when_one_is_unknown(): void
     {
         self::assertSame("-> UNKNOWN ACTION\n-> 0.10\n", $this->answersTo('0.10, DANCE, RETURN-COIN'));
