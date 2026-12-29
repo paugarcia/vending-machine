@@ -28,7 +28,7 @@ All our classes are in `src/`, split into four layers:
 | Layer          | Contains                                                             | May depend on                                    |
 |----------------|----------------------------------------------------------------------|--------------------------------------------------|
 | Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
-| Application    | One use case per action: it loads the machine, calls it and saves it | Domain                                           |
+| Application    | One use case per action: it loads the machine, calls it and saves it if it changes | Domain                                           |
 | Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
 | UI             | The adapters that call Application: the console today, maybe an API later | Application, Symfony Console and other libraries |
 
@@ -88,7 +88,7 @@ We started with the full framework, thinking of HTTP endpoints that nobody has a
 
 It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
 
-The adapter keeps the machine itself, not a copy, so the tests of each use case have to check that it saves.
+The adapter keeps the machine itself, not a copy, so the tests of each use case that changes the machine have to check that it saves.
 
 ### One command and one handler per use case, without a bus
 

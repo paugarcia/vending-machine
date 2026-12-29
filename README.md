@@ -16,6 +16,7 @@ coins, pick a product and receive it together with their change.
 | Action                          | Effect                                                             |
 |---------------------------------|--------------------------------------------------------------------|
 | `0.05`, `0.10`, `0.25`, `1`     | Inserts a coin of that value                                       |
+| `PRODUCTS`                      | Shows the price of each product and whether it is sold out         |
 | `RETURN-COIN`                   | Gives back all the money inserted so far                           |
 | `GET-<PRODUCT>`                 | Sells the product and returns the change when too much was paid    |
 | `SERVICE NAME=QUANTITY`         | Lets a technician set the stock of one or more products and coins, separated by spaces |
@@ -23,6 +24,7 @@ coins, pick a product and receive it together with their change.
 ## Responses
 
 - The product that was sold: `WATER`, `JUICE` or `SODA`.
+- The products: one line for each, such as `WATER 0.65` or `SODA 1.50 (SOLD OUT)`.
 - The change: coins of `0.05`, `0.10` or `0.25`.
 - The returned coins: the same ones the customer inserted.
 - `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY`, `NO EXACT CHANGE`, `RETURN COINS FIRST` or `SERVICE NOT VALID` when the action is not possible.
@@ -42,7 +44,16 @@ Restocking the machine, which starts empty and answers nothing when the restock 
 SERVICE WATER=10 JUICE=10 SODA=10 0.05=20 0.10=20 0.25=20
 ```
 
-The purchases below need a machine stocked like this one.
+The examples below need a machine stocked like this one.
+
+Looking at the products:
+
+```
+PRODUCTS
+-> WATER 0.65
+-> JUICE 1.00
+-> SODA 1.50
+```
 
 Paying the exact price:
 
