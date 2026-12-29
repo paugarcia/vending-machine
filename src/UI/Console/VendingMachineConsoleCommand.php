@@ -27,7 +27,7 @@ final class VendingMachineConsoleCommand extends Command
 {
     private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
-    private const string NAME_AND_QUANTITY = '/^(.+)=0*([0-9]+)$/D';
+    private const string NAME_AND_QUANTITY = '/^([^=]+)=0*([0-9]+)$/D';
     private const string RESTOCK_NOT_VALID = 'SERVICE NOT VALID';
 
     public function __construct(

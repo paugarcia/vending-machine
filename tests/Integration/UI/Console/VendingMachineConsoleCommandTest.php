@@ -83,6 +83,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
         yield 'no quantities' => ['SERVICE', "-> SERVICE NOT VALID\n"];
         yield 'no quantities, with inserted money' => ['1, SERVICE, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
         yield 'a badly written quantity, with inserted money' => ['1, SERVICE WATER=x, RETURN-COIN', "-> SERVICE NOT VALID\n-> 1\n"];
+        yield 'two equals signs, with inserted money' => ['1, SERVICE WATER=5=5, RETURN-COIN', "-> SERVICE NOT VALID\n-> 1\n"];
         yield 'an unknown product, with inserted money' => ['1, SERVICE TEA=5, RETURN-COIN', "-> RETURN COINS FIRST\n-> 1\n"];
         yield 'coins of one' => ['SERVICE JUICE=1 1=5, 1, GET-JUICE', "-> JUICE\n"];
         yield 'a quantity with zeros in front' => ['SERVICE JUICE=0001, 1, GET-JUICE', "-> JUICE\n"];
