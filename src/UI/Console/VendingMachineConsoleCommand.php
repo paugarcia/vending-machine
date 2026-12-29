@@ -118,7 +118,9 @@ final class VendingMachineConsoleCommand extends Command
      */
     private function buyProduct(string $product): array
     {
-        return [implode(', ', ($this->buyProduct)(new BuyProductCommand($product)))];
+        $purchase = ($this->buyProduct)(new BuyProductCommand($product));
+
+        return [implode(', ', [$purchase->product, ...$purchase->change])];
     }
 
     /**

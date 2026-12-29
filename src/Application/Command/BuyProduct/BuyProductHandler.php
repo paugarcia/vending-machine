@@ -12,16 +12,16 @@ final readonly class BuyProductHandler
 {
     public function __construct(private VendingMachineRepository $vendingMachines) {}
 
-    /**
-     * @return list<string>
-     */
-    public function __invoke(BuyProductCommand $command): array
+    public function __invoke(BuyProductCommand $command): BuyProductResponse
     {
         $product = Product::from($command->product);
         $vendingMachine = $this->vendingMachines->get();
         $change = $vendingMachine->sell($product);
         $this->vendingMachines->save($vendingMachine);
 
-        return [$product->value, ...array_map(static fn(Coin $coin): string => $coin->value, $change)];
+        return new BuyProductResponse(
+            product: $product->value,
+            change: array_map(static fn(Coin $coin): string => $coin->value, $change),
+        );
     }
 }
