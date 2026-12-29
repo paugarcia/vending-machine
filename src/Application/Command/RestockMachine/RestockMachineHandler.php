@@ -13,7 +13,7 @@ final readonly class RestockMachineHandler
     public function __invoke(RestockMachineCommand $command): void
     {
         $vendingMachine = $this->vendingMachines->get();
-        $vendingMachine->restock($command->quantities);
+        $vendingMachine->restock($command->units, $command->coins);
         $this->vendingMachines->save($vendingMachine);
     }
 }

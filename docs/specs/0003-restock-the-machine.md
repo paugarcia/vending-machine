@@ -14,7 +14,7 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 4. **The machine is never restocked while there is inserted money.** `SERVICE` answers `RETURN COINS FIRST` and changes nothing until the coins are returned or spent.
 5. When `SERVICE` restocks the machine, it answers nothing.
 6. `SERVICE` is not valid when it has no quantities, repeats a name, or has a name or a quantity that is not written as rule 1 says. The machine then answers `SERVICE NOT VALID` and changes nothing: it sets none of the quantities, not even the correct ones.
-7. `SERVICE` checks the inserted money before the quantities, so with both problems it answers only `RETURN COINS FIRST`.
+7. A `SERVICE` that is badly written, because a quantity is not `NAME=QUANTITY` with only digits or a name is repeated, answers `SERVICE NOT VALID` even when there is inserted money. When it is well written, the inserted money is checked before anything else: with no quantities, a name that does not exist or a quantity over 999, it answers only `RETURN COINS FIRST`.
 8. A comma also separates actions, so what follows it is one more quantity of the `SERVICE` just before it only when it has an `=` and is not another `SERVICE`. Anything else is the next action.
 
 ## Examples
@@ -33,14 +33,14 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 | E10 | 1 inserted; 1 unit of Water; the coin stock has 1 of 0.10 and 1 of 0.25        | `GET-WATER`, then `SERVICE WATER=10`                                       | Gives `WATER`, 0.25 and 0.10; then answers nothing, and there are 10 units of Water         | `VendingMachineRestockTest` |
 | E11 | 5 units of Water                                                               | `SERVICE WATER=10 TEA=5`                                                   | Answers `SERVICE NOT VALID`; there are still 5 units of Water                               | `VendingMachineRestockTest` |
 | E12 | A machine that has just started                                                | `SERVICE 0.50=10`                                                          | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
-| E13 | A machine that has just started                                                | `SERVICE WATER=-1`                                                         | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
-| E14 | A machine that has just started                                                | `SERVICE WATER=2.5`                                                        | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
+| E13 | A machine that has just started                                                | `SERVICE WATER=-1`                                                         | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest`, `VendingMachineConsoleCommandTest` |
+| E14 | A machine that has just started                                                | `SERVICE WATER=2.5`                                                        | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineConsoleCommandTest` |
 | E15 | A machine that has just started                                                | `SERVICE`                                                                  | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest`, `VendingMachineConsoleCommandTest` |
-| E16 | A machine that has just started                                                | `SERVICE WATER=5 WATER=10`                                                 | Answers `SERVICE NOT VALID`; there are no units of Water                                    | `VendingMachineRestockTest`, `the-restock-is-not-valid.txt` |
+| E16 | A machine that has just started                                                | `SERVICE WATER=5 WATER=10`                                                 | Answers `SERVICE NOT VALID`; there are no units of Water                                    | `VendingMachineConsoleCommandTest`, `the-restock-is-not-valid.txt` |
 | E17 | 1 inserted                                                                     | `SERVICE`                                                                  | Answers `RETURN COINS FIRST`, not `SERVICE NOT VALID`; the inserted money is 1              | `VendingMachineRestockTest`, `VendingMachineConsoleCommandTest` |
 | E18 | A machine that has just started; 1 inserted                                    | `SERVICE WATER=10`, then `RETURN-COIN`, then `SERVICE WATER=10`            | Answers `RETURN COINS FIRST`; then gives back 1; then answers nothing, and there are 10 units of Water | `VendingMachineRestockTest`, `the-technician-has-to-return-the-coins-first.txt` |
-| E19 | A machine that has just started                                                | `SERVICE WATER=+10`                                                        | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
-| E20 | A machine that has just started                                                | `SERVICE WATER=10.0`                                                       | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
+| E19 | A machine that has just started                                                | `SERVICE WATER=+10`                                                        | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineConsoleCommandTest` |
+| E20 | A machine that has just started                                                | `SERVICE WATER=10.0`                                                       | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineConsoleCommandTest` |
 | E21 | A machine that has just started                                                | `SERVICE water=10`                                                         | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
 | E22 | A machine that has just started                                                | `SERVICE 1.00=10`                                                          | Answers `SERVICE NOT VALID`                                                                 | `VendingMachineRestockTest` |
 | E23 | 5 units of Water; the coin stock has 10 of 0.25                                | `SERVICE WATER=10 0.25=20 0.50=5`                                          | Answers `SERVICE NOT VALID`; there are still 5 units of Water and 10 coins of 0.25          | `VendingMachineRestockTest` |
@@ -50,6 +50,8 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 | E27 | A machine that has just started                                                | `SERVICE JUICE=1, WATER=x`, then insert 1 and `GET-JUICE`                  | Answers `SERVICE NOT VALID`; then answers `PRODUCT SOLD OUT`, because the Juice was not set either | `VendingMachineConsoleCommandTest` |
 | E28 | A machine that has just started                                                | `SERVICE JUICE=0, SERVICE JUICE=1, 1, GET-JUICE`                           | They are four actions: it answers nothing until it gives `JUICE`                            | `VendingMachineConsoleCommandTest` |
 | E29 | A machine that has just started                                                | `1, WATER=1, RETURN-COIN`                                                  | They are three actions: answers `UNKNOWN ACTION`; then gives back 1                         | `VendingMachineConsoleCommandTest` |
+| E30 | 1 inserted                                                                     | `SERVICE WATER=x`, then `RETURN-COIN`                                      | Answers `SERVICE NOT VALID`, not `RETURN COINS FIRST`; then gives back 1                    | `VendingMachineConsoleCommandTest` |
+| E31 | 1 inserted                                                                     | `SERVICE TEA=5`, then `RETURN-COIN`                                        | Answers `RETURN COINS FIRST`, not `SERVICE NOT VALID`; then gives back 1                    | `VendingMachineRestockTest`, `VendingMachineConsoleCommandTest` |
 
 ## Decisions
 
@@ -115,6 +117,13 @@ The machine [starts empty](0002-buy-a-product.md#d7-start-empty), so nobody can 
 - **Alternatives:** only spaces, answering `SERVICE NOT VALID` when there is a comma; a separator of their own, such as `;`; take everything after `SERVICE` as quantities.
 - **Reasons:** the actions are separated by commas, so it is easy to write one between the quantities by mistake. The machine then restocked only what was before the comma and answered `UNKNOWN ACTION` to the rest, which looked as if nothing had been set. Another separator would not prevent that mistake, and taking everything after `SERVICE` would not let the technician write another action in the same line.
 - **Consequences:** the comma has two uses. A quantity without its `=`, as in `SERVICE WATER=5, JUICE 5`, is still read as another action, so the Water is set.
+
+### D10: Reject what is badly written before looking at the inserted money
+
+- **Decision:** a `SERVICE` that cannot be read answers `SERVICE NOT VALID`, whether there is inserted money or not.
+- **Alternatives:** check the inserted money first in every case, as the machine did before.
+- **Reasons:** what cannot be read is not a restock yet, so there is nothing to check against the state of the machine. Reading what is written and deciding if the machine can be restocked are different steps.
+- **Consequences:** a technician who makes a mistake with inserted money corrects it first, and only then finds out that the coins have to be returned.
 
 ## Open questions
 

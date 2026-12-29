@@ -17,7 +17,7 @@ final class RestockMachineHandlerTest extends TestCase
     {
         $vendingMachines = new CopyingVendingMachineRepository(VendingMachine::empty());
 
-        new RestockMachineHandler($vendingMachines)(new RestockMachineCommand(['WATER=10']));
+        new RestockMachineHandler($vendingMachines)(new RestockMachineCommand(['WATER' => 10], []));
 
         self::assertSame(10, $vendingMachines->get()->productStock->unitsOf(Product::Water));
     }

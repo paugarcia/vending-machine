@@ -27,15 +27,16 @@ final class VendingMachine
     }
 
     /**
-     * @param list<string> $writtenQuantities
+     * @param array<array-key, int> $units
+     * @param array<array-key, int> $coins
      */
-    public function restock(array $writtenQuantities): void
+    public function restock(array $units, array $coins): void
     {
         if ($this->hasInsertedMoney()) {
             throw new CoinsNotReturnedException();
         }
 
-        $newQuantities = StockQuantities::fromWritten($writtenQuantities);
+        $newQuantities = StockQuantities::of($units, $coins);
         $this->productStock = $this->productStock->updatedWith($newQuantities);
         $this->coinStock = $this->coinStock->updatedWith($newQuantities);
     }

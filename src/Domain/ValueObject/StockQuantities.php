@@ -8,55 +8,29 @@ use App\Domain\Exception\ServiceNotValidException;
 
 final readonly class StockQuantities
 {
-    private const string NAME_AND_QUANTITY_UP_TO_999 = '/^(.+)=0*([0-9]{1,3})$/D';
+    private const int MAXIMUM_QUANTITY = 999;
 
     /**
-     * @param array<string, int> $units
+     * @param array<array-key, int> $units
      * @param array<array-key, int> $coins
      */
     private function __construct(public array $units, public array $coins) {}
 
     /**
-     * @param list<string> $writtenQuantities
+     * @param array<array-key, int> $units
+     * @param array<array-key, int> $coins
      */
-    public static function fromWritten(array $writtenQuantities): self
+    public static function of(array $units, array $coins): self
     {
-        if ($writtenQuantities === []) {
+        $areProducts = array_all($units, static fn(int $quantity, int|string $name): bool => Product::tryFrom((string) $name) !== null);
+        $areAcceptedCoins = array_all($coins, static fn(int $quantity, int|string $value): bool => Coin::tryFrom((string) $value) !== null);
+        $quantities = [...array_values($units), ...array_values($coins)];
+        $areAllowed = array_all($quantities, static fn(int $quantity): bool => $quantity >= 0 && $quantity <= self::MAXIMUM_QUANTITY);
+
+        if ($quantities === [] || !$areProducts || !$areAcceptedCoins || !$areAllowed) {
             throw new ServiceNotValidException();
-        }
-
-        $units = [];
-        $coins = [];
-
-        foreach ($writtenQuantities as $writtenQuantity) {
-            [$name, $quantity] = self::read($writtenQuantity);
-            $isRepeated = isset($units[$name]) || isset($coins[$name]);
-            $isProduct = Product::tryFrom($name) !== null;
-            $isAcceptedCoin = Coin::tryFrom($name) !== null;
-
-            if ($isRepeated || (!$isProduct && !$isAcceptedCoin)) {
-                throw new ServiceNotValidException();
-            }
-
-            if ($isProduct) {
-                $units[$name] = $quantity;
-            } else {
-                $coins[$name] = $quantity;
-            }
         }
 
         return new self($units, $coins);
-    }
-
-    /**
-     * @return array{string, int}
-     */
-    private static function read(string $writtenQuantity): array
-    {
-        if (preg_match(self::NAME_AND_QUANTITY_UP_TO_999, $writtenQuantity, $matches) !== 1) {
-            throw new ServiceNotValidException();
-        }
-
-        return [$matches[1], (int) $matches[2]];
     }
 }

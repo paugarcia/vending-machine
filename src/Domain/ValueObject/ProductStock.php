@@ -9,7 +9,7 @@ use App\Domain\Exception\ProductSoldOutException;
 final readonly class ProductStock
 {
     /**
-     * @param array<string, int> $units
+     * @param array<array-key, int> $units
      */
     private function __construct(private array $units) {}
 

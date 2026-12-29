@@ -49,7 +49,7 @@ final class BuyProductHandlerTest extends TestCase
     private function vendingMachinesReadyToSellWater(): CopyingVendingMachineRepository
     {
         $vendingMachine = VendingMachine::empty();
-        $vendingMachine->restock(['WATER=1', '0.10=1', '0.25=1']);
+        $vendingMachine->restock(['WATER' => 1], ['0.10' => 1, '0.25' => 1]);
         $vendingMachine->insertCoin(Coin::One);
 
         return new CopyingVendingMachineRepository($vendingMachine);

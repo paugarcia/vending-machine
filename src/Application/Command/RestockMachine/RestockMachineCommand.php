@@ -7,7 +7,11 @@ namespace App\Application\Command\RestockMachine;
 final readonly class RestockMachineCommand
 {
     /**
-     * @param list<string> $quantities
+     * @param array<array-key, int> $units
+     * @param array<array-key, int> $coins
      */
-    public function __construct(public array $quantities) {}
+    public function __construct(
+        public array $units,
+        public array $coins,
+    ) {}
 }
