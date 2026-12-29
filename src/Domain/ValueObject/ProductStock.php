@@ -23,6 +23,11 @@ final readonly class ProductStock
         return $this->units[$product->value] ?? 0;
     }
 
+    public function isSoldOut(Product $product): bool
+    {
+        return $this->unitsOf($product) === 0;
+    }
+
     public function updatedWith(StockQuantities $newQuantities): self
     {
         return new self($newQuantities->units + $this->units);
@@ -30,12 +35,10 @@ final readonly class ProductStock
 
     public function remove(Product $product): self
     {
-        $units = $this->unitsOf($product);
-
-        if ($units === 0) {
+        if ($this->isSoldOut($product)) {
             throw new ProductSoldOutException();
         }
 
-        return new self([$product->value => $units - 1] + $this->units);
+        return new self([$product->value => $this->unitsOf($product) - 1] + $this->units);
     }
 }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Application\InsertCoin;
+namespace Tests\Unit\Application\Command\InsertCoin;
 
-use App\Application\InsertCoin\InsertCoinCommand;
-use App\Application\InsertCoin\InsertCoinHandler;
+use App\Application\Command\InsertCoin\InsertCoinCommand;
+use App\Application\Command\InsertCoin\InsertCoinHandler;
 use App\Domain\Exception\CoinNotAcceptedException;
 use App\Domain\ValueObject\Coin;
 use App\Domain\VendingMachine;

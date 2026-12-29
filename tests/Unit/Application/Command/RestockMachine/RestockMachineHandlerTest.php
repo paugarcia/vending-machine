@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Application\RestockMachine;
+namespace Tests\Unit\Application\Command\RestockMachine;
 
-use App\Application\RestockMachine\RestockMachineCommand;
-use App\Application\RestockMachine\RestockMachineHandler;
+use App\Application\Command\RestockMachine\RestockMachineCommand;
+use App\Application\Command\RestockMachine\RestockMachineHandler;
 use App\Domain\ValueObject\Product;
 use App\Domain\VendingMachine;
 use PHPUnit\Framework\TestCase;

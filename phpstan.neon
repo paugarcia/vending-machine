@@ -5,16 +5,17 @@ parameters:
     level: max
     paths:
         - bin/console
-        - config
         - src
         - tests
         - .php-cs-fixer.dist.php
-    excludePaths:
-        - config/reference.php (?)
     tmpDir: .phpstan.cache
 
 services:
     -
         class: Tests\Architecture\LayersTest
+        tags:
+            - phpat.test
+    -
+        class: Tests\Architecture\UseCasesTest
         tags:
             - phpat.test
