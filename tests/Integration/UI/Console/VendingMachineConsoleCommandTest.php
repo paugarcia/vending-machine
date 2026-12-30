@@ -9,6 +9,7 @@ use App\Application\Command\InsertCoin\InsertCoinHandler;
 use App\Application\Command\RestockMachine\RestockMachineHandler;
 use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
 use App\Application\Query\ShowProducts\ShowProductsHandler;
+use App\Application\Query\ShowStock\ShowStockHandler;
 use App\Domain\VendingMachine;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use App\UI\Console\VendingMachineConsoleCommand;
@@ -140,6 +141,21 @@ final class VendingMachineConsoleCommandTest extends TestCase
         );
     }
 
+    public function test_it_shows_the_same_stock_when_it_is_asked_twice(): void
+    {
+        $stock = "-> PRODUCTS:\n-> WATER=10\n-> JUICE=0\n-> SODA=0\n-> COINS:\n-> 0.05=0\n-> 0.10=0\n-> 0.25=0\n-> 1=0\n";
+
+        self::assertSame($stock . $stock, $this->answersTo('SERVICE WATER=10, STOCK, STOCK'));
+    }
+
+    public function test_it_shows_the_stock_only_when_the_coins_are_returned(): void
+    {
+        self::assertSame(
+            "-> RETURN COINS FIRST\n-> 1\n-> PRODUCTS:\n-> WATER=0\n-> JUICE=0\n-> SODA=0\n-> COINS:\n-> 0.05=0\n-> 0.10=0\n-> 0.25=0\n-> 1=0\n",
+            $this->answersTo('1, STOCK, RETURN-COIN, STOCK'),
+        );
+    }
+
     public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
     {
         $console = dirname(__DIR__, 4) . '/bin/console';
@@ -152,7 +168,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
         proc_close($process);
 
         self::assertSame(
-            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.\n> -> 0.10\n> ",
+            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY, STOCK. Press Ctrl+D to leave.\n> -> 0.10\n> ",
             $answers,
         );
     }
@@ -172,6 +188,7 @@ final class VendingMachineConsoleCommandTest extends TestCase
             new BuyProductHandler($vendingMachines),
             new RestockMachineHandler($vendingMachines),
             new ShowProductsHandler($vendingMachines),
+            new ShowStockHandler($vendingMachines),
         ));
         $console->setInputs(array_values($lines));
         $console->execute([]);

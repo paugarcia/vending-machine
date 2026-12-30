@@ -8,6 +8,7 @@ use App\Application\Command\InsertCoin\InsertCoinHandler;
 use App\Application\Command\RestockMachine\RestockMachineHandler;
 use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
 use App\Application\Query\ShowProducts\ShowProductsHandler;
+use App\Application\Query\ShowStock\ShowStockHandler;
 use App\Infrastructure\Persistence\InMemoryVendingMachineRepository;
 use App\UI\Console\VendingMachineConsoleCommand;
 use Symfony\Component\Console\Application;
@@ -23,5 +24,6 @@ $application->addCommand(new VendingMachineConsoleCommand(
     new BuyProductHandler($vendingMachines),
     new RestockMachineHandler($vendingMachines),
     new ShowProductsHandler($vendingMachines),
+    new ShowStockHandler($vendingMachines),
 ));
 $application->run();

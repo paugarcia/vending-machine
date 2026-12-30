@@ -131,7 +131,7 @@ None.
 
 ## Out of scope
 
-- Showing the resulting stock after `SERVICE`. It would help the technician, and we leave it for a later iteration.
+- Showing the stock. The technician sees it with [`STOCK`](0005-show-the-stock.md).
 - Who can use `SERVICE`. Anyone who can write actions can restock the machine.
 - A limit to the coins that the coin stock can hold after the sales, as in [spec 0002](0002-buy-a-product.md#out-of-scope).
 - Changing the prices or the products that the machine sells.

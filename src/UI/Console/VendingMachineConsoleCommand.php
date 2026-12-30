@@ -15,6 +15,8 @@ use App\Application\Command\ReturnCoins\ReturnCoinsHandler;
 use App\Application\Query\ShowProducts\ProductResponse;
 use App\Application\Query\ShowProducts\ShowProductsHandler;
 use App\Application\Query\ShowProducts\ShowProductsQuery;
+use App\Application\Query\ShowStock\ShowStockHandler;
+use App\Application\Query\ShowStock\ShowStockQuery;
 use DomainException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -25,7 +27,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
-    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY. Press Ctrl+D to leave.';
+    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY, STOCK. Press Ctrl+D to leave.';
     private const string PROMPT = '> ';
     private const string NAME_AND_QUANTITY = '/^([^=]+)=0*([0-9]+)$/D';
     private const string RESTOCK_NOT_VALID = 'SERVICE NOT VALID';
@@ -36,6 +38,7 @@ final class VendingMachineConsoleCommand extends Command
         private readonly BuyProductHandler $buyProduct,
         private readonly RestockMachineHandler $restockMachine,
         private readonly ShowProductsHandler $showProducts,
+        private readonly ShowStockHandler $showStock,
     ) {
         parent::__construct();
     }
@@ -113,6 +116,7 @@ final class VendingMachineConsoleCommand extends Command
                 str_starts_with($action, 'GET-') => $this->buyProduct(substr($action, strlen('GET-'))),
                 $action === 'SERVICE' => $this->restockMachine(''),
                 str_starts_with($action, 'SERVICE ') => $this->restockMachine(substr($action, strlen('SERVICE '))),
+                $action === 'STOCK' => $this->showStock(),
                 default => ['UNKNOWN ACTION'],
             };
         } catch (DomainException $exception) {
@@ -176,6 +180,32 @@ final class VendingMachineConsoleCommand extends Command
         ($this->restockMachine)(new RestockMachineCommand($units, $coins));
 
         return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function showStock(): array
+    {
+        $stock = ($this->showStock)(new ShowStockQuery());
+
+        return ['PRODUCTS:', ...$this->linesShowing($stock->units), 'COINS:', ...$this->linesShowing($stock->coins)];
+    }
+
+    /**
+     * @param array<array-key, int> $quantities
+     *
+     * @return list<string>
+     */
+    private function linesShowing(array $quantities): array
+    {
+        $lines = [];
+
+        foreach ($quantities as $name => $quantity) {
+            $lines[] = "{$name}={$quantity}";
+        }
+
+        return $lines;
     }
 
     /**

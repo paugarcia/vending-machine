@@ -20,11 +20,13 @@ coins, pick a product and receive it together with their change.
 | `RETURN-COIN`                   | Gives back all the money inserted so far                           |
 | `GET-<PRODUCT>`                 | Sells the product and returns the change when too much was paid    |
 | `SERVICE NAME=QUANTITY`         | Lets a technician set the stock of one or more products and coins, separated by spaces or commas |
+| `STOCK`                         | Shows a technician the units of each product and the coins the machine has |
 
 ## Responses
 
 - The product that was sold: `WATER`, `JUICE` or `SODA`.
 - The products: one line for each, such as `WATER 0.65` or `SODA 1.50 (SOLD OUT)`.
+- The stock: the title `PRODUCTS:` and one line for each product, such as `WATER=10`, and then the title `COINS:` and one line for each coin, such as `0.25=20`.
 - The change: coins of `0.05`, `0.10` or `0.25`.
 - The returned coins: the same ones the customer inserted.
 - `COIN NOT ACCEPTED`, `TOO MANY COINS`, `NO COIN INSERTED`, `PRODUCT NOT FOUND`, `PRODUCT SOLD OUT`, `NOT ENOUGH MONEY`, `NO EXACT CHANGE`, `RETURN COINS FIRST` or `SERVICE NOT VALID` when the action is not possible.
@@ -96,7 +98,7 @@ In a session, write one or more actions separated by commas and press Enter. Pre
 Write the coins exactly as in the [actions](#actions): `1` is accepted and `1.00` is not.
 Use a point for the decimals, never a comma. The comma separates actions, so `1,00` inserts a coin of 1 and then answers `COIN NOT ACCEPTED` to the `00`. `RETURN-COIN` gives the coin back.
 
-Every session starts with an empty machine, so every purchase answers `PRODUCT SOLD OUT` until you restock it with `SERVICE`, as in the [examples](#examples). `SERVICE` sets the quantities instead of adding to them, accepts up to 999 of each product and coin, and only works when there is no inserted money.
+Every session starts with an empty machine, so every purchase answers `PRODUCT SOLD OUT` until you restock it with `SERVICE`, as in the [examples](#examples). `SERVICE` sets the quantities instead of adding to them, accepts up to 999 of each product and coin, and only works when there is no inserted money. `STOCK` shows what the machine has, also only when there is no inserted money.
 
 Run `make help` to list every command. The same checks run in CI on every pull request.
 
