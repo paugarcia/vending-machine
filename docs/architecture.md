@@ -1,104 +1,53 @@
 # Architecture
 
-[← Back to the README](../README.md#architecture)
+[← Back to the README](../README.md#architecture) · [Functional specs](specs/README.md)
 
-How the project is built and why: the layers, what each one can use, and the technical decisions behind it.
-What the machine does is described in the [specs](specs/README.md).
-
-## Overview
-
-We use a hexagonal architecture. The business rules are in the centre and know nothing about the outside: it makes no difference to them if an action comes from a console or an API, or where the state is stored.
+I chose hexagonal architecture to keep the business rules independent of the console and storage.
 
 ```mermaid
 flowchart LR
-    user([User]) --> ui
-    ui[UI<br/>console, input adapter]
-    subgraph core[Independent of any framework]
-        application[Application<br/>use cases]
-        domain[Domain<br/>business rules and ports]
-    end
-    infrastructure[Infrastructure<br/>storage, output adapter]
-    ui --> application
-    application --> domain
-    infrastructure -. implements a port .-> domain
+    ui["UI · Symfony Console"] --> app["Application · Use cases"]
+    app --> domain["Domain · Machine and business rules"]
+    app --> port["Domain · VendingMachineRepository"]
+    storage["Infrastructure · In-memory repository"] -. implements .-> port
 ```
+
+## Architectural decisions
+
+| Decision | Why | Trade-off |
+| --- | --- | --- |
+| Hexagonal architecture | Change adapters without rewriting business rules. | More interfaces and wiring. |
+| One aggregate | Update stock and payment together or leave both untouched. | Even a small restock requires loading the whole machine. |
+| Symfony Console | A CLI covers every current use case. | I wire dependencies by hand in `bin/console`. |
+| In-memory storage | One session is enough for the MVP. | State is lost when the session ends. |
+| Separate commands and queries | Make it clear which actions change state. | More classes and folders. |
+| Direct handler calls | Follow each action from the console to its handler. | Adding an action means updating the console constructor. |
 
 ## Layers
 
-All our classes are in `src/`, split into four layers:
+| Layer | Responsibility |
+| --- | --- |
+| [Domain](../src/Domain) | Enforce business rules and define the repository interface. |
+| [Application](../src/Application) | Coordinate use cases and prepare responses. |
+| [Infrastructure](../src/Infrastructure) | Store the machine between actions. |
+| [UI](../src/UI) | Parse console input and display results. |
 
-| Layer          | Contains                                                             | May depend on                                    |
-|----------------|----------------------------------------------------------------------|--------------------------------------------------|
-| Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
-| Application    | One use case per action: it loads the machine, calls it and saves it if it changes | Domain                                           |
-| Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
-| UI             | The adapters that call Application: the console                      | Application, Symfony Console and other libraries |
+## Architecture tests
 
-- UI and Infrastructure never depend on each other. `bin/console` connects them.
-- UI only knows Application. Commands, queries and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
-- The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
+Run `make phpstan` to check [layer dependencies](../tests/Architecture/LayersTest.php) and [use case naming and namespaces](../tests/Architecture/UseCasesTest.php) with PHPat and PHPStan.
 
-> [!IMPORTANT]
-> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only coordinates: it loads the machine, asks it to act or to show something, and saves it if it changed. If a handler has to check a price, the stock or the coins, that logic belongs in the machine.
+The in-memory repository returns the same instance, so a missing `save()` can go unnoticed. In unit tests I use [`CopyingVendingMachineRepository`](../tests/Unit/Application/CopyingVendingMachineRepository.php) to catch that mistake.
 
-## Folders
+## How I would evolve the system
 
-```
-bin/
-  console             the entry point, which creates the objects and connects each port with its adapter
-src/
-  Domain/
-    VendingMachine    the aggregate, directly in the root
-    ValueObject/      immutable values, such as a coin
-    Repository/       storage ports
-    Exception/        business exceptions
-  Application/
-    Command/          use cases that change the machine
-      InsertCoin/     one folder per action, with its command, its handler and its response if it returns structured data
-    Query/            use cases that only look at the machine
-      ShowProducts/   the same, with a query instead of a command
-  Infrastructure/
-    Persistence/      storage adapters
-  UI/
-    Console/          Symfony console commands
-tests/
-  Unit/               same path as the class under test
-  Integration/
-  Acceptance/
-  Architecture/
-```
+I approached this project with an MVP mindset. Here's what I'd revisit as requirements change.
 
-- `VendingMachine` is in the root of Domain because a single class does not need its own folder. Everything else goes in the folder for its role.
-- Application has one folder per action, inside `Command` or `Query`, so you can see what the machine does, and which actions change it, just by looking at them.
-- A use case that changes the machine is in `Command/`: its input ends in `Command`, and its handler saves the machine. One that only looks at it is in `Query/`: its input ends in `Query`, and its handler never saves it.
-- Symfony console commands end in `ConsoleCommand`, so we do not confuse them with the use case commands.
-
-## Decisions
-
-### Hexagonal architecture
-
-We can add an API or change the storage without touching the business rules, at the price of more files.
-
-### The machine is a single aggregate
-
-A purchase changes products, coins and inserted money at once, and it is all or nothing.
-
-### Only the Symfony console, not the full framework
-
-We started with the full framework, thinking of HTTP endpoints that nobody has asked for. It was a mistake: the console is the only way to use the machine, and `symfony/console` is enough for it.
-
-`bin/console` creates the objects by hand, at the price of adding each new handler there.
-
-### State in memory, behind a port
-
-It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
-
-The adapter keeps the machine itself, not a copy, so a handler that forgets to save would go unnoticed in a session. The unit tests use a repository that copies it to detect that.
-
-### One command or query and one handler per use case, without a bus
-
-It is explicit and easy to test.
-
-### Commands and queries in separate folders
-
-You can see which actions change the machine without opening them, at the price of one more level of folders.
+| When… | I would consider… |
+| --- | --- |
+| State must survive restarts | A database-backed implementation of the repository interface. |
+| Two requests can update the same machine at once | Transactions and version checks to prevent lost updates. |
+| Other systems need to react to sales or stock changes | Domain events and asynchronous processing. |
+| A failed purchase is hard to diagnose | Structured logs, failure metrics and a trace ID for each purchase. |
+| One installation manages multiple machines | A unique ID and a separate aggregate for each machine. |
+| Other clients need access | A REST API that calls the existing handlers. |
+| Clients retry requests after a timeout | Idempotency keys to prevent duplicate operations. |
