@@ -199,11 +199,13 @@ final class VendingMachineConsoleCommand extends Command
      */
     private function linesShowing(array $quantities): array
     {
-        return array_map(
-            static fn(int|string $name, int $quantity): string => "{$name}={$quantity}",
-            array_keys($quantities),
-            array_values($quantities),
-        );
+        $lines = [];
+
+        foreach ($quantities as $name => $quantity) {
+            $lines[] = "{$name}={$quantity}";
+        }
+
+        return $lines;
     }
 
     /**
