@@ -67,10 +67,11 @@ Try these in order after the first purchase, which used the last coins available
 
 ## Architecture
 
-The project uses hexagonal architecture to keep business rules independent of the console and storage.
-The [VendingMachine aggregate](src/Domain/VendingMachine.php) checks each sale before updating products, coins and inserted money together. Symfony Console handles input and output, and an in-memory repository stores the machine for one session.
+- **Hexagonal architecture** keeps the business rules independent of the console and storage.
+- The [**VendingMachine aggregate**](src/Domain/VendingMachine.php) checks stock, payment and change before completing a sale. If any check fails, the machine's state remains unchanged.
+- **Symfony Console** handles input and output. An in-memory repository stores the machine's state until the session ends.
 
-[Architecture, design decisions and trade-offs](docs/architecture.md)
+More details → [Architecture, design decisions and trade-offs](docs/architecture.md)
 
 ## Testing
 
