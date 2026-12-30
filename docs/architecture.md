@@ -17,9 +17,9 @@ flowchart LR
 | Decision | Why | Trade-off |
 | --- | --- | --- |
 | Hexagonal architecture | Change adapters without rewriting business rules. | More interfaces and wiring. |
-| [One aggregate](../src/Domain/VendingMachine.php) | Update stock and payment together or leave both untouched. | Even a small restock requires loading the whole machine. |
-| Symfony Console | A CLI covers every current use case. | I wire dependencies by hand in [`bin/console`](../bin/console). |
-| [In-memory storage](../src/Infrastructure/Persistence/InMemoryVendingMachineRepository.php) | One session is enough for the MVP. | State is lost when the session ends. |
+| One aggregate | Update stock and payment together or leave both untouched. | Even a small restock requires loading the whole machine. |
+| Symfony Console | A CLI covers every current use case. | I wire dependencies by hand in `bin/console`. |
+| In-memory storage | One session is enough for the MVP. | State is lost when the session ends. |
 | Separate commands and queries | Make it clear which actions change state. | More classes and folders. |
 | Direct handler calls | Follow each action from the console to its handler. | Adding an action means updating the console constructor. |
 
