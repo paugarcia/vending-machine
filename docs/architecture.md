@@ -52,7 +52,7 @@ I started with the full Symfony framework because I thought I'd need HTTP endpoi
 
 ### In-memory storage
 
-I chose an in-memory repository because the machine only needs to remember its state for one session. Closing the console clears that state.
+With an MVP mindset, I chose to keep things simple. The machine only needs to remember its state during a session, so an in-memory repository is enough. If that changes, I can introduce a different persistence implementation without touching the business rules.
 
 The [repository](../src/Infrastructure/Persistence/InMemoryVendingMachineRepository.php) returns the same machine instance on every call. A handler can forget to call `save()` and still appear to work. In unit tests I use a [repository that copies the machine](../tests/Unit/Application/CopyingVendingMachineRepository.php) so the next read only sees changes the handler saved.
 
