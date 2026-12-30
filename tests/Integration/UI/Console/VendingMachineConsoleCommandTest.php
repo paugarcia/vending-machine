@@ -156,21 +156,72 @@ final class VendingMachineConsoleCommandTest extends TestCase
         );
     }
 
-    public function test_it_welcomes_the_customer_and_shows_a_prompt_when_someone_is_typing(): void
+    public function test_it_welcomes_the_customer_and_separates_the_answers_when_someone_is_typing(): void
     {
         $console = dirname(__DIR__, 4) . '/bin/console';
         $process = proc_open(['php', $console, 'vending-machine'], [['pty'], ['pipe', 'w']], $pipes);
         self::assertIsResource($process);
         $endOfInput = "\x04";
 
-        fwrite($pipes[0], "0.10, RETURN-COIN\n{$endOfInput}");
+        fwrite($pipes[0], "0.10\nRETURN-COIN\n{$endOfInput}");
         $answers = stream_get_contents($pipes[1]);
         proc_close($process);
 
         self::assertSame(
-            "Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY, STOCK. Press Ctrl+D to leave.\n> -> 0.10\n> ",
+            <<<'TEXT'
+
+                  VENDING MACHINE
+
+                  Customer
+                    0.05, 0.10, 0.25, 1             Insert a coin of that value
+                    PRODUCTS                        See the prices and what is sold out
+                    GET-WATER, GET-JUICE, GET-SODA  Buy a product and collect your change
+                    RETURN-COIN                     Get back the coins you inserted
+
+                  Technician
+                    SERVICE NAME=QUANTITY           Replace the units of a product or the coins of a value,
+                                                    such as SERVICE WATER=10 0.25=20
+                    STOCK                           See how many units and coins are left
+
+                  Separate several actions with commas, such as 1, GET-WATER. Press Ctrl+D to leave.
+
+                > > -> 0.10
+
+                > 
+
+                TEXT,
             $answers,
         );
+    }
+
+    #[DataProvider('colouredAnswers')]
+    public function test_it_colours_the_answers_when_the_terminal_supports_it(string $actions, string $answers): void
+    {
+        $console = $this->consoleOf(VendingMachine::empty());
+        $console->setInputs([$actions]);
+        $console->execute([], ['decorated' => true]);
+
+        self::assertSame($answers, $console->getDisplay(true));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function colouredAnswers(): iterable
+    {
+        yield 'a purchase in green' => ['SERVICE JUICE=1, 1, GET-JUICE', "-> \e[32mJUICE\e[39m\n"];
+        yield 'returned coins in green' => ['1, RETURN-COIN', "-> \e[32m1\e[39m\n"];
+        yield 'a broken rule in red' => ['GET-TEA', "-> \e[31mPRODUCT NOT FOUND\e[39m\n"];
+        yield 'an unknown action in red' => ['DANCE', "-> \e[31mUNKNOWN ACTION\e[39m\n"];
+        yield 'a restock that is not valid in red' => ['SERVICE', "-> \e[31mSERVICE NOT VALID\e[39m\n"];
+        yield 'only the sold out mark in yellow' => [
+            'SERVICE WATER=1 JUICE=1, PRODUCTS',
+            "-> WATER 0.65\n-> JUICE 1.00\n-> SODA 1.50 \e[33m(SOLD OUT)\e[39m\n",
+        ];
+        yield 'the titles of the stock in bold' => [
+            'STOCK',
+            "-> \e[1mPRODUCTS:\e[22m\n-> WATER=0\n-> JUICE=0\n-> SODA=0\n-> \e[1mCOINS:\e[22m\n-> 0.05=0\n-> 0.10=0\n-> 0.25=0\n-> 1=0\n",
+        ];
     }
 
     private function answersTo(string ...$lines): string
@@ -180,9 +231,19 @@ final class VendingMachineConsoleCommandTest extends TestCase
 
     private function answersOf(VendingMachine $vendingMachine, string ...$lines): string
     {
+        $console = $this->consoleOf($vendingMachine);
+        $console->setInputs(array_values($lines));
+        $console->execute([]);
+
+        return $console->getDisplay(true);
+    }
+
+    private function consoleOf(VendingMachine $vendingMachine): CommandTester
+    {
         $vendingMachines = new InMemoryVendingMachineRepository();
         $vendingMachines->save($vendingMachine);
-        $console = new CommandTester(new VendingMachineConsoleCommand(
+
+        return new CommandTester(new VendingMachineConsoleCommand(
             new InsertCoinHandler($vendingMachines),
             new ReturnCoinsHandler($vendingMachines),
             new BuyProductHandler($vendingMachines),
@@ -190,9 +251,5 @@ final class VendingMachineConsoleCommandTest extends TestCase
             new ShowProductsHandler($vendingMachines),
             new ShowStockHandler($vendingMachines),
         ));
-        $console->setInputs(array_values($lines));
-        $console->execute([]);
-
-        return $console->getDisplay(true);
     }
 }
