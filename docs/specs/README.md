@@ -19,18 +19,39 @@ Each spec explains what the machine does, why it behaves that way and which test
 If the machine can't give exact change, can the customer still get their money back?
 See **E8** in the [purchase examples](0002-buy-a-product.md#examples). The **Verified by** column points to the tests for that example, including [the full console session](../../tests/Acceptance/there-is-no-exact-change.txt).
 
-## Glossary
+<a name="glossary"></a>
+
+## Ubiquitous Language
+
+*The vocabulary used across the specifications, domain model and tests.*
+
+### Actors
 
 | Term | Meaning |
 | --- | --- |
-| Accepted coin | A coin whose value is listed in the [payment rules](0001-insert-and-return-coins.md#rules). |
-| Inserted money | Coins the customer has inserted and can still reclaim. |
-| Return coins | Give the customer back the exact coins they inserted when they cancel. |
-| Change | Coins the machine pays out after a sale to cover the difference between the payment and the price. |
-| Product | An item the machine sells, with a price and a selector. |
-| Product stock | The number of units left for each product. |
-| Coin stock | The number of coins the machine holds for each denomination. Coins awaiting a purchase or a refund are counted separately as inserted money. |
-| Technician | The person who checks and replenishes product and coin stock. |
-| Restock | Set the quantities listed in `SERVICE` to their new values. All other quantities stay the same. |
+| Customer | A person who interacts with the machine to purchase a product. |
+| Technician | A person responsible for inspecting and replenishing the machine's stock. |
+
+### Domain concepts
+
+| Term | Meaning |
+| --- | --- |
+| Product | An item available for purchase, with a price and a selector. |
+| Accepted coin | A coin the machine accepts as payment. |
+| Inserted money | Coins inserted by the customer that have not yet been spent or returned. |
+| Change | Coins returned to cover the difference between payment and price. |
+| Product stock | The available quantity of each product. |
+| Coin stock | The quantity of each coin denomination held by the machine, excluding inserted money. |
+
+### Business actions
+
+| Term | Meaning |
+| --- | --- |
+| Insert coin | Add a coin to the customer's inserted money. |
+| Return coins | Return the exact coins inserted by the customer. |
+| Buy product | Purchase a product using the inserted money. |
+| Restock | Set the available quantities of products and coins. |
+| Show products | Display products, prices and availability. |
+| Show stock | Inspect the current product and coin stock. |
 
 For changes to these specs, see the [writing and review guidelines](../rules/specs.md).
