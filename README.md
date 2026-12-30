@@ -52,6 +52,8 @@ Enter one action per line or separate several actions with commas. Use a decimal
 | `SERVICE NAME=QUANTITY` | Set one or more product or coin quantities, separated by spaces or commas |
 | `STOCK` | Show the remaining units of each product and the number of coins of each value |
 
+`SERVICE` replaces only the quantities you specify (0–999 each). If you have money in the machine, `SERVICE` and `STOCK` return `RETURN COINS FIRST`. Complete a purchase or use `RETURN-COIN` before trying again.
+
 ## Examples
 
 Try these in order after the first purchase, which used the last coins available for change.
@@ -65,6 +67,7 @@ Try these in order after the first purchase, which used the last coins available
 
 ## Architecture
 
+The project uses hexagonal architecture to keep business rules independent of the console and storage.
 The [VendingMachine aggregate](src/Domain/VendingMachine.php) checks each sale before updating products, coins and inserted money together. Symfony Console handles input and output, and an in-memory repository stores the machine for one session.
 
 ## Testing
@@ -87,4 +90,4 @@ The [VendingMachine aggregate](src/Domain/VendingMachine.php) checks each sale b
 
 ## Use of AI
 
-I used Claude and ChatGPT for implementation and review, and made the design decisions myself.
+Developed with AI assistance (Claude and ChatGPT). I defined the specifications, made the design decisions and reviewed the final implementation.
