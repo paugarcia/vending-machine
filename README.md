@@ -93,4 +93,6 @@ More details → [Architecture, design decisions and trade-offs](docs/architectu
 
 ## Use of AI
 
-Developed with AI assistance (Claude and ChatGPT). I defined the specifications, made the design decisions and reviewed the final implementation.
+AI has become a full-time teammate throughout the development of this little project. It has helped me explore alternatives, implement features and even question some of my own decisions. And, as in any development team, we haven't always agreed.
+
+❤️ *As with most things in life… listen, think, challenge, repeat.*
