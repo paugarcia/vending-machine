@@ -20,6 +20,7 @@ use App\Application\Query\ShowStock\ShowStockQuery;
 use DomainException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StreamableInputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -27,8 +28,29 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'vending-machine', description: 'Starts a session with the vending machine')]
 final class VendingMachineConsoleCommand extends Command
 {
-    private const string WELCOME = 'Vending machine. Actions: 0.05, 0.10, 0.25, 1, PRODUCTS, GET-WATER, GET-JUICE, GET-SODA, RETURN-COIN, SERVICE NAME=QUANTITY, STOCK. Press Ctrl+D to leave.';
-    private const string PROMPT = '> ';
+    private const string WELCOME = <<<'TEXT'
+
+          <options=bold>VENDING MACHINE</>
+
+          <options=bold>Customer</>
+            <fg=cyan>0.05, 0.10, 0.25, 1</>             Insert a coin of that value
+            <fg=cyan>PRODUCTS</>                        See the prices and what is sold out
+            <fg=cyan>GET-WATER, GET-JUICE, GET-SODA</>  Buy a product and collect your change
+            <fg=cyan>RETURN-COIN</>                     Get back the coins you inserted
+
+          <options=bold>Technician</>
+            <fg=cyan>SERVICE NAME=QUANTITY</>           Replace the units of a product or the coins of a value,
+                                            such as SERVICE WATER=10 0.25=20
+            <fg=cyan>STOCK</>                           See how many units and coins are left
+
+          Separate several actions with commas, such as 1, GET-WATER. Press Ctrl+D to leave.
+
+        TEXT;
+    private const string PROMPT = '<fg=cyan>></> ';
+    private const string SUCCESS_STYLE = 'fg=green';
+    private const string ERROR_STYLE = 'fg=red';
+    private const string WARNING_STYLE = 'fg=yellow';
+    private const string TITLE_STYLE = 'options=bold';
     private const string NAME_AND_QUANTITY = '/^([^=]+)=0*([0-9]+)$/D';
     private const string RESTOCK_NOT_VALID = 'SERVICE NOT VALID';
 
@@ -54,15 +76,23 @@ final class VendingMachineConsoleCommand extends Command
         }
 
         while (($line = fgets($stream)) !== false) {
-            foreach ($this->actionsIn($line) as $action) {
-                foreach ($this->linesAnswering($action) as $answer) {
-                    $output->writeln("-> {$answer}", OutputInterface::OUTPUT_RAW);
-                }
+            $answers = array_merge(...array_map($this->linesAnswering(...), $this->actionsIn($line)));
+
+            foreach ($answers as $answer) {
+                $output->writeln("-> {$answer}");
+            }
+
+            if ($isSomeoneTyping && $answers !== []) {
+                $output->writeln('');
             }
 
             if ($isSomeoneTyping) {
                 $output->write(self::PROMPT);
             }
+        }
+
+        if ($isSomeoneTyping) {
+            $output->writeln('');
         }
 
         return Command::SUCCESS;
@@ -117,11 +147,16 @@ final class VendingMachineConsoleCommand extends Command
                 $action === 'SERVICE' => $this->restockMachine(''),
                 str_starts_with($action, 'SERVICE ') => $this->restockMachine(substr($action, strlen('SERVICE '))),
                 $action === 'STOCK' => $this->showStock(),
-                default => ['UNKNOWN ACTION'],
+                default => [$this->styled('UNKNOWN ACTION', self::ERROR_STYLE)],
             };
         } catch (DomainException $exception) {
-            return [$exception->getMessage()];
+            return [$this->styled($exception->getMessage(), self::ERROR_STYLE)];
         }
+    }
+
+    private function styled(string $text, string $style): string
+    {
+        return "<{$style}>" . OutputFormatter::escape($text) . '</>';
     }
 
     /**
@@ -139,7 +174,7 @@ final class VendingMachineConsoleCommand extends Command
      */
     private function returnCoins(): array
     {
-        return [implode(', ', ($this->returnCoins)(new ReturnCoinsCommand()))];
+        return [$this->styled(implode(', ', ($this->returnCoins)(new ReturnCoinsCommand())), self::SUCCESS_STYLE)];
     }
 
     /**
@@ -149,7 +184,7 @@ final class VendingMachineConsoleCommand extends Command
     {
         $purchase = ($this->buyProduct)(new BuyProductCommand($product));
 
-        return [implode(', ', [$purchase->product, ...$purchase->change])];
+        return [$this->styled(implode(', ', [$purchase->product, ...$purchase->change]), self::SUCCESS_STYLE)];
     }
 
     /**
@@ -158,8 +193,8 @@ final class VendingMachineConsoleCommand extends Command
     private function showProducts(): array
     {
         return array_map(
-            static fn(ProductResponse $product): string => sprintf('%s %.2F', $product->name, $product->priceInCents / 100)
-                . ($product->isSoldOut ? ' (SOLD OUT)' : ''),
+            fn(ProductResponse $product): string => sprintf('%s %.2F', $product->name, $product->priceInCents / 100)
+                . ($product->isSoldOut ? ' ' . $this->styled('(SOLD OUT)', self::WARNING_STYLE) : ''),
             ($this->showProducts)(new ShowProductsQuery()),
         );
     }
@@ -172,7 +207,7 @@ final class VendingMachineConsoleCommand extends Command
         $quantities = $this->quantitiesIn($textAfterService);
 
         if ($quantities === null) {
-            return [self::RESTOCK_NOT_VALID];
+            return [$this->styled(self::RESTOCK_NOT_VALID, self::ERROR_STYLE)];
         }
 
         $coins = array_filter($quantities, is_numeric(...), ARRAY_FILTER_USE_KEY);
@@ -189,7 +224,12 @@ final class VendingMachineConsoleCommand extends Command
     {
         $stock = ($this->showStock)(new ShowStockQuery());
 
-        return ['PRODUCTS:', ...$this->linesShowing($stock->units), 'COINS:', ...$this->linesShowing($stock->coins)];
+        return [
+            $this->styled('PRODUCTS:', self::TITLE_STYLE),
+            ...$this->linesShowing($stock->units),
+            $this->styled('COINS:', self::TITLE_STYLE),
+            ...$this->linesShowing($stock->coins),
+        ];
     }
 
     /**
