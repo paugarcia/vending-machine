@@ -7,7 +7,7 @@ namespace App\Application\Query\ShowStock;
 final readonly class ShowStockResponse
 {
     /**
-     * @param array<array-key, int> $units
+     * @param array<string, int> $units
      * @param array<array-key, int> $coins
      */
     public function __construct(
