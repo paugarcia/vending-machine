@@ -1,104 +1,77 @@
 # Architecture
 
-[← Back to the README](../README.md#architecture)
-
-How the project is built and why: the layers, what each one can use, and the technical decisions behind it.
-What the machine does is described in the [specs](specs/README.md).
+[← Back to the README](../README.md#architecture) · [Functional specs](specs/README.md)
 
 ## Overview
 
-We use a hexagonal architecture. The business rules are in the centre and know nothing about the outside: it makes no difference to them if an action comes from a console or an API, or where the state is stored.
+I chose hexagonal architecture to keep the rules for a sale independent of the console and storage.
 
-```mermaid
-flowchart LR
-    user([User]) --> ui
-    ui[UI<br/>console, input adapter]
-    subgraph core[Independent of any framework]
-        application[Application<br/>use cases]
-        domain[Domain<br/>business rules and ports]
-    end
-    infrastructure[Infrastructure<br/>storage, output adapter]
-    ui --> application
-    application --> domain
-    infrastructure -. implements a port .-> domain
-```
+Take a customer who inserts 1 for a bottle of water that costs 0.65. If the machine can't give back 0.35, the water must still be there and the customer must be able to get their coin back. The same rule applies whether the request comes from the console or a future API.
 
 ## Layers
 
-All our classes are in `src/`, split into four layers:
+The arrows show which parts of the code depend on each other. The domain defines the repository interface, and the in-memory adapter implements it.
 
-| Layer          | Contains                                                             | May depend on                                    |
-|----------------|----------------------------------------------------------------------|--------------------------------------------------|
-| Domain         | The machine, its rules, and the ports it needs from the outside      | Nothing but PHP                                  |
-| Application    | One use case per action: it loads the machine, calls it and saves it if it changes | Domain                                           |
-| Infrastructure | The adapters the application uses, such as the storage               | Domain and libraries                             |
-| UI             | The adapters that call Application: the console                      | Application, Symfony Console and other libraries |
-
-- UI and Infrastructure never depend on each other. `bin/console` connects them.
-- UI only knows Application. Commands, queries and results carry plain data, never domain objects. Structured data goes in a response class, not in an associative array. Business exceptions extend PHP's `DomainException`, so UI can show their message without knowing Domain.
-- The architecture tests check [these dependencies](../tests/Architecture/LayersTest.php), and that [each use case](../tests/Architecture/UseCasesTest.php) is in the right folder for its name. They run with `make phpstan` and in CI, so we cannot merge if one is broken.
-
-> [!IMPORTANT]
-> **Business rules live in Domain, never in Application.** It is easy to end up putting them in a use case without meaning to. A use case only coordinates: it loads the machine, asks it to act or to show something, and saves it if it changed. If a handler has to check a price, the stock or the coins, that logic belongs in the machine.
-
-## Folders
-
-```
-bin/
-  console             the entry point, which creates the objects and connects each port with its adapter
-src/
-  Domain/
-    VendingMachine    the aggregate, directly in the root
-    ValueObject/      immutable values, such as a coin
-    Repository/       storage ports
-    Exception/        business exceptions
-  Application/
-    Command/          use cases that change the machine
-      InsertCoin/     one folder per action, with its command, its handler and its response if it returns structured data
-    Query/            use cases that only look at the machine
-      ShowProducts/   the same, with a query instead of a command
-  Infrastructure/
-    Persistence/      storage adapters
-  UI/
-    Console/          Symfony console commands
-tests/
-  Unit/               same path as the class under test
-  Integration/
-  Acceptance/
-  Architecture/
+```mermaid
+flowchart LR
+    ui["UI · Symfony Console"] --> app["Application · Use cases"]
+    app --> domain["Domain · Machine and business rules"]
+    app --> port["Domain · VendingMachineRepository"]
+    storage["Infrastructure · In-memory repository"] -. implements .-> port
 ```
 
-- `VendingMachine` is in the root of Domain because a single class does not need its own folder. Everything else goes in the folder for its role.
-- Application has one folder per action, inside `Command` or `Query`, so you can see what the machine does, and which actions change it, just by looking at them.
-- A use case that changes the machine is in `Command/`: its input ends in `Command`, and its handler saves the machine. One that only looks at it is in `Query/`: its input ends in `Query`, and its handler never saves it.
-- Symfony console commands end in `ConsoleCommand`, so we do not confuse them with the use case commands.
+| Layer | Responsibility | May depend on |
+| --- | --- | --- |
+| [Domain](../src/Domain) | Enforce business rules and define the repository interface | PHP only |
+| [Application](../src/Application) | Coordinate each use case and prepare its response | Domain |
+| [Infrastructure](../src/Infrastructure) | Store the machine between actions | Domain and libraries |
+| [UI](../src/UI) | Parse console input and display results | Application, Symfony Console and other libraries |
+
+[`bin/console`](../bin/console) wires the adapters and handlers together. The UI and infrastructure layers have no direct dependency on each other.
+
+Commands, queries and responses carry data across the UI boundary. Domain objects stay behind it. Business exceptions extend PHP's `DomainException`, so the console can display their messages without importing specific domain exceptions.
+
+## How a purchase works
+
+1. The console turns `GET-WATER` into a `BuyProductCommand`.
+2. [`BuyProductHandler`](../src/Application/Command/BuyProduct/BuyProductHandler.php) loads the machine and calls `sell()`.
+3. [`VendingMachine`](../src/Domain/VendingMachine.php) checks availability, payment and change. It calculates the new stock levels before updating the machine.
+4. On success, the handler saves the machine and returns the product and change. If the machine rejects the sale, the exception reaches the console and the handler skips `save()`.
+
+For the water example, the console displays `NO EXACT CHANGE`. The [acceptance scenario](../tests/Acceptance/there-is-no-exact-change.txt) then asks for the coin back.
 
 ## Decisions
 
-### Hexagonal architecture
-
-We can add an API or change the storage without touching the business rules, at the price of more files.
-
 ### The machine is a single aggregate
 
-A purchase changes products, coins and inserted money at once, and it is all or nothing.
+I kept product stock, coin stock and inserted money together because a sale affects all three. Skipping `save()` alone wouldn't protect the customer's money if the machine had already changed in memory. That's why `sell()` only updates the aggregate once every check has passed.
 
-### Only the Symfony console, not the full framework
+### Symfony Console
 
-We started with the full framework, thinking of HTTP endpoints that nobody has asked for. It was a mistake: the console is the only way to use the machine, and `symfony/console` is enough for it.
+I started with the full Symfony framework because I thought I'd need HTTP endpoints. The console was the only interface I actually needed, so I kept `symfony/console` and wired the dependencies by hand. Each new handler needs an entry in `bin/console`, but I can see how the whole application fits together in one file.
 
-`bin/console` creates the objects by hand, at the price of adding each new handler there.
+### In-memory storage
 
-### State in memory, behind a port
+I chose an in-memory repository because the machine only needs to remember its state for one session. Closing the console clears that state.
 
-It is enough for a first version, but the state is lost when the process ends, so the console is an interactive session.
+The [repository](../src/Infrastructure/Persistence/InMemoryVendingMachineRepository.php) returns the same machine instance on every call. A handler can forget to call `save()` and still appear to work. In unit tests I use a [repository that copies the machine](../tests/Unit/Application/CopyingVendingMachineRepository.php) so the next read only sees changes the handler saved.
 
-The adapter keeps the machine itself, not a copy, so a handler that forgets to save would go unnoticed in a session. The unit tests use a repository that copies it to detect that.
+### Commands and queries
 
-### One command or query and one handler per use case, without a bus
+I chose to call each action's handler directly from the console. A bus would add another step between the console and the code I want to follow. Separate folders add a little nesting, but they make it easy to see which actions can change the machine.
 
-It is explicit and easy to test.
+A query handler can read a price or check availability to build a response. The domain decides whether a sale can go ahead.
 
-### Commands and queries in separate folders
+## Folders
 
-You can see which actions change the machine without opening them, at the price of one more level of folders.
+| Path | What belongs here |
+| --- | --- |
+| `src/Domain/` | The aggregate at the root, with immutable values in `ValueObject/`, ports in `Repository/` and business exceptions in `Exception/` |
+| `src/Application/Command/` | One folder per action that changes state, such as `BuyProduct/`. The handler saves the machine on success. |
+| `src/Application/Query/` | Read-only actions such as `ShowProducts/`. Query handlers never save the machine. |
+| `src/Infrastructure/Persistence/` | Repository implementations |
+| `src/UI/Console/` | Symfony commands ending in `ConsoleCommand` to distinguish them from application commands |
+
+Each use case groups its `Command` or `Query` with its `Handler` and any `Response` classes. Unit tests mirror the source folders under `tests/Unit/`.
+
+Run `make phpstan` to check [layer dependencies](../tests/Architecture/LayersTest.php) and [use case naming and namespaces](../tests/Architecture/UseCasesTest.php). CI runs the same checks.
