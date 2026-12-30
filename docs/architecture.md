@@ -1,5 +1,7 @@
 # Architecture
 
+[← Back to the README](../README.md#architecture)
+
 How the project is built and why: the layers, what each one can use, and the technical decisions behind it.
 What the machine does is described in the [specs](specs/README.md).
 
