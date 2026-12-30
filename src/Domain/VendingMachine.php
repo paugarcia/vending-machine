@@ -11,6 +11,7 @@ use App\Domain\ValueObject\CoinStock;
 use App\Domain\ValueObject\InsertedMoney;
 use App\Domain\ValueObject\Product;
 use App\Domain\ValueObject\ProductStock;
+use App\Domain\ValueObject\Stock;
 use App\Domain\ValueObject\StockQuantities;
 
 final class VendingMachine
@@ -32,13 +33,18 @@ final class VendingMachine
      */
     public function restock(array $units, array $coins): void
     {
-        if ($this->hasInsertedMoney()) {
-            throw new CoinsNotReturnedException();
-        }
+        $this->ensureCoinsAreReturned();
 
         $newQuantities = StockQuantities::of($units, $coins);
         $this->productStock = $this->productStock->updatedWith($newQuantities);
         $this->coinStock = $this->coinStock->updatedWith($newQuantities);
+    }
+
+    public function stock(): Stock
+    {
+        $this->ensureCoinsAreReturned();
+
+        return new Stock($this->productStock, $this->coinStock);
     }
 
     public function insertCoin(Coin $coin): void
@@ -76,6 +82,13 @@ final class VendingMachine
         $this->insertedMoney = InsertedMoney::none();
 
         return $change;
+    }
+
+    private function ensureCoinsAreReturned(): void
+    {
+        if ($this->hasInsertedMoney()) {
+            throw new CoinsNotReturnedException();
+        }
     }
 
     private function hasInsertedMoney(): bool

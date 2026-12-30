@@ -1,6 +1,6 @@
 # 0005: Show the stock
 
-- **Status:** `Accepted`
+- **Status:** `Implemented`
 
 ## Context
 
@@ -18,12 +18,12 @@
 
 | #  | Given                                                                    | When                                                | Then                                                                                                          | Verified by |
 |----|--------------------------------------------------------------------------|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------|-------------|
-| E1 | A machine that has just started                                          | `STOCK`                                             | Answers nine lines: `PRODUCTS:`, `WATER=0`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=0`, `0.25=0` and `1=0` |             |
-| E2 | A machine that has just started                                          | `SERVICE WATER=10 JUICE=8 0.10=15 0.25=12`, then `STOCK` | Answers nothing; then `PRODUCTS:`, `WATER=10`, `JUICE=8`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=15`, `0.25=12` and `1=0` |             |
-| E3 | 1 inserted; only 10 units of Water; the coin stock has only 15 of 0.10 and 12 of 0.25 | `GET-WATER`, then `STOCK`                        | Gives `WATER`, 0.25 and 0.10; then answers `PRODUCTS:`, `WATER=9`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=14`, `0.25=11` and `1=1` |             |
-| E4 | A machine that has just started; 1 inserted                              | `STOCK`, then `RETURN-COIN`, then `STOCK`           | Answers `RETURN COINS FIRST`; then gives back 1; then answers the same as E1                                  |             |
-| E5 | 10 units of Water                                                        | `STOCK`, then `STOCK`                               | Answers the same both times                                                                                   |             |
-| E6 | 1 inserted; only 1 unit of Water; the coin stock is empty                | `GET-WATER`, then `RETURN-COIN`, then `STOCK`       | Answers `NO EXACT CHANGE`; then gives back 1; then answers `PRODUCTS:`, `WATER=1`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=0`, `0.25=0` and `1=0`, because [a rejected purchase changes nothing](0002-buy-a-product.md#rules) |             |
+| E1 | A machine that has just started                                          | `STOCK`                                             | Answers nine lines: `PRODUCTS:`, `WATER=0`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=0`, `0.25=0` and `1=0` | `ShowStockHandlerTest`, `the-technician-looks-at-the-stock.txt` |
+| E2 | A machine that has just started                                          | `SERVICE WATER=10 JUICE=8 0.10=15 0.25=12`, then `STOCK` | Answers nothing; then `PRODUCTS:`, `WATER=10`, `JUICE=8`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=15`, `0.25=12` and `1=0` | `ShowStockHandlerTest` |
+| E3 | 1 inserted; only 10 units of Water; the coin stock has only 15 of 0.10 and 12 of 0.25 | `GET-WATER`, then `STOCK`                        | Gives `WATER`, 0.25 and 0.10; then answers `PRODUCTS:`, `WATER=9`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=14`, `0.25=11` and `1=1` | `ShowStockHandlerTest`, `the-technician-looks-at-the-stock.txt` |
+| E4 | A machine that has just started; 1 inserted                              | `STOCK`, then `RETURN-COIN`, then `STOCK`           | Answers `RETURN COINS FIRST`; then gives back 1; then answers the same as E1                                  | `ShowStockHandlerTest`, `VendingMachineConsoleCommandTest` |
+| E5 | 10 units of Water                                                        | `STOCK`, then `STOCK`                               | Answers the same both times                                                                                   | `VendingMachineConsoleCommandTest` |
+| E6 | 1 inserted; only 1 unit of Water; the coin stock is empty                | `GET-WATER`, then `RETURN-COIN`, then `STOCK`       | Answers `NO EXACT CHANGE`; then gives back 1; then answers `PRODUCTS:`, `WATER=1`, `JUICE=0`, `SODA=0`, `COINS:`, `0.05=0`, `0.10=0`, `0.25=0` and `1=0`, because [a rejected purchase changes nothing](0002-buy-a-product.md#rules) | `ShowStockHandlerTest` |
 
 ## Decisions
 
