@@ -89,7 +89,7 @@ More details → [Architecture, design decisions and trade-offs](docs/architectu
 - [Functional specifications and business rules](docs/specs/README.md)
 - [Architecture diagram and design decisions](docs/architecture.md)
 - [Testing conventions](docs/rules/testing.md) and [acceptance scenarios](tests/Acceptance)
-- [Contribution guidelines](AGENTS.md)
+- [Development guidelines (AGENTS.md)](AGENTS.md)
 
 ## Use of AI
 
